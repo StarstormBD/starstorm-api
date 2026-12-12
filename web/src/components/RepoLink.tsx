@@ -1,9 +1,5 @@
 import { Link } from "react-router";
-
-export function repoPath(repo: string): string {
-  const [owner = "", name = ""] = repo.split("/");
-  return `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`;
-}
+import { repoPath } from "../api/queries";
 
 /** owner/name, linked to its Repo detail page. */
 export function RepoLink({ repo }: { repo: string }) {
