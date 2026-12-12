@@ -10,13 +10,15 @@ from contextlib import asynccontextmanager, suppress
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import alerts, batch, health, repos, status, stream, windows
+from app.api import alerts, batch, health, repos, search, status, stream, windows
 from app.core.errors import install_error_handlers
 from app.core.logging import RequestLog, configure_logging
 from app.core.mongo import ReadOnlyDatabase, create_client
 from app.core.settings import Settings, get_settings
 from app.live.broadcast import Broadcaster
 from app.live.poller import LivePoller
+from app.repositories.search import SearchRepository
+from app.search.engine import SearchEngine
 
 
 def create_app(settings: Settings | None = None, database: ReadOnlyDatabase | None = None) -> FastAPI:
@@ -29,10 +31,13 @@ def create_app(settings: Settings | None = None, database: ReadOnlyDatabase | No
         client = create_client(settings)
         app.state.settings = settings
         app.state.database = database or ReadOnlyDatabase(client[settings.mongo_database])
+        app.state.search_engine = SearchEngine(SearchRepository(app.state.database), settings.model_dir)
+        warming_up = asyncio.create_task(asyncio.to_thread(app.state.search_engine.warm_up))
         app.state.broadcaster = Broadcaster()
         poller = LivePoller(app.state.database, app.state.broadcaster, settings.sse_poll_seconds)
         polling = asyncio.create_task(poller.run())
         yield
+        await warming_up
         polling.cancel()
         with suppress(asyncio.CancelledError):
             await polling
@@ -49,7 +54,7 @@ def create_app(settings: Settings | None = None, database: ReadOnlyDatabase | No
     app.add_middleware(RequestLog)
     install_error_handlers(app)
 
-    for module in (health, status, windows, alerts, stream, repos, batch):
+    for module in (health, status, windows, alerts, stream, repos, search, batch):
         app.include_router(module.router)
     return app
 

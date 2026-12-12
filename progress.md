@@ -16,7 +16,7 @@ What is built in this repo, how it was checked, and what was decided. One entry 
 | STA-32 | `/insights` and `/eval` | Done |
 | STA-33 | Web: Repo detail, Insights, Accuracy | Done |
 | STA-34 | Search engine: embedding, band keys, ranking | Done |
-| STA-35 | `/search` and `/repos/{owner}/{name}/similar` | To do |
+| STA-35 | `/search` and `/repos/{owner}/{name}/similar` | Done |
 | STA-36 | Search parity with the Scala `SearchMain` | To do |
 | STA-37 | Web: Search page and similar repos | To do |
 | STA-38 | Docker compose, smoke script, README, full check | To do |
@@ -250,3 +250,20 @@ With the recorded 8.6 s median from the watermark to MongoDB at 10x, a new alert
 - Sums are added in the same order as the Scala loops (`ordered_sum`). Repos with the same description have the same embedding and must get exactly the same score, so that they are ranked by name. numpy's own matrix product can round them differently.
 - Candidates' embeddings are read from MongoDB's bytes (`raw_embeddings.py`), because decoding them the usual way took half of the time and one query went over 1 s. All 48,450 come out identical to pymongo's. Anything that isn't 384 doubles is decoded the usual way.
 - `tokenizer.json` says 128 tokens. The enricher uses 256, so the API does too.
+
+### STA-35: `/search` and `/repos/{owner}/{name}/similar` (12 Dec)
+
+**Built**
+
+- `GET /search?q=`: up to 10 results with `repo`, `score` and `label` ("README" or "description only"), and `candidates`, the number of repos compared. At most 500 characters.
+- `GET /repos/{owner}/{name}/similar`: the same answer for one repo, from its stored embedding, never with the repo itself.
+
+**Checked**
+
+- All 20 written queries give 10 ranked results on the recorded data, and 60 random searchable repos all answer.
+- The different answers, on real repos: 404 `repo_not_found`, 409 `repo_not_searchable` (`arizoide/bingoTII`, which has no text), 422 `query_blank`. In the tests: an empty list when nothing shares a band key, 503 `search_unavailable` without `lsh_config` or the model, and 503 `service_unavailable` when MongoDB is down.
+
+**Decided**
+
+- `/similar` works without the model, because it needs only the stored embedding. That follows the proposal and the Scala `SearchMain`. The ticket's "both" reads as if it didn't.
+- The model is loaded in the background at startup, so the first search isn't slow.
