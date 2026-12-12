@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import health
+from app.api import health, status
 from app.core.errors import install_error_handlers
 from app.core.logging import RequestLog, configure_logging
 from app.core.mongo import ReadOnlyDatabase, create_client
@@ -39,7 +39,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(RequestLog)
     install_error_handlers(app)
 
-    app.include_router(health.router)
+    for module in (health, status):
+        app.include_router(module.router)
     return app
 
 
