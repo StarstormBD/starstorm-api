@@ -9,6 +9,7 @@ import type {
   Evaluation,
   InsightDays,
   Repo,
+  SearchResults,
   Status,
   Top,
   WindowSeries,
@@ -79,3 +80,21 @@ export const useInsights = (day: string | undefined) =>
 
 export const useEvaluation = () =>
   useQuery({ queryKey: ["eval"], queryFn: ({ signal }) => getJson<Evaluation>("/eval", {}, signal) });
+
+const A_MINUTE = 60_000; // a new repo can join the results, but not from one second to the next
+
+export const useSearch = (query: string) =>
+  useQuery({
+    queryKey: ["search", query],
+    queryFn: ({ signal }) => getJson<SearchResults>("/search", { q: query }, signal),
+    enabled: query !== "",
+    staleTime: A_MINUTE,
+  });
+
+export const useSimilar = (repo: string, searchable: boolean) =>
+  useQuery({
+    queryKey: ["similar", repo],
+    queryFn: ({ signal }) => getJson<SearchResults>(`${repoPath(repo)}/similar`, {}, signal),
+    enabled: searchable,
+    staleTime: A_MINUTE,
+  });

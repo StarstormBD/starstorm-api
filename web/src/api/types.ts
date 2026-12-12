@@ -185,3 +185,15 @@ export interface EvalRun {
 export interface Evaluation {
   items: { structure: StructureName; runs: EvalRun[] }[];
 }
+
+export interface SearchResult {
+  repo: string;
+  /** Cosine similarity: 1 is the same meaning. */
+  score: number;
+  label: "README" | "description only";
+}
+
+export interface SearchResults {
+  results: SearchResult[];
+  candidates: number;
+}

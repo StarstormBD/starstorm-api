@@ -1,6 +1,7 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import { Hourglass, PlugZap } from "lucide-react";
+import { Hourglass, PlugZap, SearchX } from "lucide-react";
 import type { ReactNode } from "react";
+import { ApiError } from "../api/client";
 import { isOutage } from "../api/queries";
 
 interface Props<T> {
@@ -22,6 +23,13 @@ export function QueryView<T>({ query, loading, children }: Props<T>) {
         )}
         {children(query.data)}
       </>
+    );
+  }
+  if (query.error instanceof ApiError && query.error.code === "search_unavailable") {
+    return (
+      <Notice icon={<SearchX aria-hidden />} title="Search isn't ready yet">
+        It needs the enricher to have run once, and the embedding model in place. This page tries again by itself.
+      </Notice>
     );
   }
   if (query.isError) {
