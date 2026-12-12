@@ -8,7 +8,7 @@ What is built in this repo, how it was checked, and what was decided. One entry 
 |---|---|---|
 | STA-25 | FastAPI skeleton, settings, Mongo client, `/health` | Done |
 | STA-26 | `/status` for the source badge | Done |
-| STA-27 | `/top` and `/windows` | To do |
+| STA-27 | `/top` and `/windows` | Done |
 | STA-28 | `/alerts` with filters and ordering | To do |
 | STA-29 | Live stream `/stream/alerts` (SSE) with the poller | To do |
 | STA-30 | Web: shell, badge, Rising now, Alerts | To do |
@@ -83,3 +83,22 @@ Also decided: each ticket's branch is merged straight into `dev`, without a pull
 - Recorded 10x run: "Replay · 10x · GitHub time 23:59 UTC".
 - With made-up documents, in the tests: a live run ("Live, about 1 h behind", with the next file's time), a delayed file, a replay that has sent nothing yet, and no document.
 - POST, PUT, PATCH and DELETE all give 405, and a test checks that every endpoint is a GET. Nothing can change the source or speed.
+
+### STA-27: `/top` and `/windows` for Rising now (12 Dec)
+
+**Built**
+
+- `GET /top`: `{"window": {...}}` for the latest finished window or, with `?window=`, the one starting then. `window` is null before the first one. An unknown window is a 404 `window_not_found`.
+- `GET /windows?from=&to=&limit=288`: the distinct-users series, oldest first. `from` is included, `to` is not.
+
+**Checked**
+
+- All 285 windows of the recorded 10x run: `/top` equals the `windows` document in every field. The approximate top 10 matches the exact one 10 out of 10 in every window.
+- Live, with recorded windows played back one by one: `/top` showed each of them in turn.
+- In the tests, because the recorded day has no such window: a quiet window (`noActivity: true`), one with 3 repos, an unknown and a malformed window, and an empty database.
+- 5 to 8 ms per request on the full day.
+
+**Decided**
+
+- "Latest" means the newest window that has its top 10. Two Spark queries write each `windows` document, and the distinct users usually land a few seconds before the top 10. Without this rule, each new window would first show as "no activity". The playback hit that gap on 55 polls and never showed the window early.
+- Fields stored as `null` are left out, like missing ones (`app/core/documents.py`). Spark writes an empty optional as `null`: 149 of the 255 recorded alerts have `baseline: null`.
