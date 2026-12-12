@@ -5,6 +5,7 @@ from collections.abc import Iterator
 from datetime import datetime
 from typing import Any
 
+import bson
 from pymongo.errors import ServerSelectionTimeoutError
 
 
@@ -67,6 +68,9 @@ class FakeCollection:
 
     def find(self, query: dict[str, Any], projection: dict[str, Any] | None = None) -> FakeCursor:
         return FakeCursor([project(d, projection) for d in self.documents if matches(d, query)])
+
+    def find_raw(self, query: dict[str, Any], projection: dict[str, Any]) -> Iterator[bytes]:
+        return (bson.encode(document) for document in self.find(query, projection))
 
     def find_one(
         self, query: dict[str, Any], projection: dict[str, Any] | None = None, sort: Any = None

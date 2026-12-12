@@ -38,5 +38,5 @@ def test_only_the_ping_runs_a_database_command() -> None:
 
 def test_repositories_are_given_read_operations_only() -> None:
     public = {name for name in dir(ReadOnlyCollection) if not name.startswith("_")}
-    assert public == {"find", "find_one", "count_documents"}
+    assert public == {"find", "find_one", "find_raw", "count_documents"}
     assert {name for name in dir(ReadOnlyDatabase) if not name.startswith("_")} == {"ping"}
