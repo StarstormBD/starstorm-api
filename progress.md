@@ -13,7 +13,7 @@ What is built in this repo, how it was checked, and what was decided. One entry 
 | STA-29 | Live stream `/stream/alerts` (SSE) with the poller | Done |
 | STA-30 | Web: shell, badge, Rising now, Alerts | Done |
 | STA-31 | `/repos/{owner}/{name}` | Done |
-| STA-32 | `/insights` and `/eval` | To do |
+| STA-32 | `/insights` and `/eval` | Done |
 | STA-33 | Web: Repo detail, Insights, Accuracy | To do |
 | STA-34 | Search engine: embedding, band keys, ranking | To do |
 | STA-35 | `/search` and `/repos/{owner}/{name}/similar` | To do |
@@ -188,3 +188,21 @@ With the recorded 8.6 s median from the watermark to MongoDB at 10x, a new alert
 **Decided**
 
 - A repo with rows in `repo_windows` but no `repos` document yet is shown, not a 404. Q1 writes the two a moment apart, so a click from Rising now can land in between.
+
+### STA-32: `/insights` and `/eval` (12 Dec)
+
+**Built**
+
+- `GET /insights/days`: the days that have insights, newest first.
+- `GET /insights?day=`: the day's `peak_hours`, `trend_duration`, `top_categories` and `trending_lead`, by default for the newest day. One the batch job didn't write is null.
+- `GET /eval?structure=&dataset=`: the accuracy runs of all five structures, smallest memory first. A structure without runs is listed with an empty list, so the page can say so.
+
+**Checked**
+
+- The four insights of 12 March come back identical to MongoDB: 360, 252, 6 and 29 rows.
+- HyperLogLog, both Count-Min Sketches and the Bloom filter have 3 settings each. These are fresh `batch-eval` runs on this PC, and their errors are the ones already in the pipeline's `PROGRESS.md`.
+- In the tests: a live day without `trending_lead`, an empty database, and the grouping and filters of `/eval`.
+
+**Open**
+
+- LSH has no runs yet. STA-13's 8 documents are in `starstorm_eval`, which isn't on this PC. Once Omar has Reem's export, one `mongoimport` loads them and `/eval` shows them without a code change.
