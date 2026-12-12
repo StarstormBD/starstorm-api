@@ -2,11 +2,11 @@ import { Route, Routes } from "react-router";
 import { Shell } from "./components/Shell";
 import { AccuracyPage } from "./pages/AccuracyPage";
 import { AlertsPage } from "./pages/AlertsPage";
-import { ComingSoonPage } from "./pages/ComingSoonPage";
 import { InsightsPage } from "./pages/InsightsPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { RepoPage } from "./pages/RepoPage";
 import { RisingNowPage } from "./pages/RisingNowPage";
+import { SearchPage } from "./pages/SearchPage";
 
 export function App() {
   return (
@@ -17,7 +17,7 @@ export function App() {
         <Route path="repos/:owner/:name" element={<RepoPage />} />
         <Route path="insights" element={<InsightsPage />} />
         <Route path="accuracy" element={<AccuracyPage />} />
-        <Route path="search" element={<ComingSoonPage title="Search" />} />
+        <Route path="search" element={<SearchPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

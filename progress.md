@@ -18,7 +18,7 @@ What is built in this repo, how it was checked, and what was decided. One entry 
 | STA-34 | Search engine: embedding, band keys, ranking | Done |
 | STA-35 | `/search` and `/repos/{owner}/{name}/similar` | Done |
 | STA-36 | Search parity with the Scala `SearchMain` | Done |
-| STA-37 | Web: Search page and similar repos | To do |
+| STA-37 | Web: Search page and similar repos | Done |
 | STA-38 | Docker compose, smoke script, README, full check | To do |
 
 ## The data everything is checked against
@@ -290,3 +290,17 @@ The 20 similar-repo lookups are the same on every run: 10 repos embedded from th
 
 - That the script can fail: tests with a swapped order, another repo in last place, a different score, a different label and missing results are all reported. They found two cases the first version let through.
 - `SearchMain` prints scores with 4 decimals, so scores are compared to that precision.
+
+### STA-37: Search page and similar repos (12 Dec)
+
+**Built**
+
+- **Search:** describe a project, get up to 10 repos with their similarity and "README" or "description only". The query is in the address, so a search can be shared and the back button works. Three of the written queries are offered as examples.
+- **Repo detail:** "Similar repositories" next to the README, loaded on its own. A repo without a README or description gets a short note instead.
+
+**Checked** in Chrome on the recorded data:
+
+- All 20 written queries typed into the page: each shows its results.
+- With the similar-repos lookup slowed to 4 seconds, the rest of the repo page was there within 1 second.
+- The messages for nothing found and for search not being ready, both with mocked answers. The recorded data never gives an empty search.
+- No sideways scrolling at 390 px, and no console errors.

@@ -9,6 +9,7 @@ import { AttentionChart } from "../components/AttentionChart";
 import { PageHeader } from "../components/PageHeader";
 import { Notice, QueryView, Skeleton } from "../components/QueryView";
 import { Readme } from "../components/Readme";
+import { SimilarRepos } from "../components/SimilarRepos";
 import { CATEGORY_NAMES, formatDecimal, formatNumber } from "../lib/format";
 
 /** US3: what a repo is, why it is trending, and how its attention went. */
@@ -100,10 +101,13 @@ function RepoDetail({ repo }: { repo: Repo }) {
         </section>
       )}
 
-      <section className="panel">
-        <h2>README</h2>
-        {repo.readme ? <Readme repo={repo._id} text={repo.readme} /> : <p className="muted">{whyNoReadme(repo)}</p>}
-      </section>
+      <div className="readme-and-similar">
+        <section className="panel">
+          <h2>README</h2>
+          {repo.readme ? <Readme repo={repo._id} text={repo.readme} /> : <p className="muted">{whyNoReadme(repo)}</p>}
+        </section>
+        <SimilarRepos repo={repo} />
+      </div>
     </div>
   );
 }
