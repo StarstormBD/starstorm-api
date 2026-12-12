@@ -15,7 +15,7 @@ What is built in this repo, how it was checked, and what was decided. One entry 
 | STA-31 | `/repos/{owner}/{name}` | Done |
 | STA-32 | `/insights` and `/eval` | Done |
 | STA-33 | Web: Repo detail, Insights, Accuracy | Done |
-| STA-34 | Search engine: embedding, band keys, ranking | To do |
+| STA-34 | Search engine: embedding, band keys, ranking | Done |
 | STA-35 | `/search` and `/repos/{owner}/{name}/similar` | To do |
 | STA-36 | Search parity with the Scala `SearchMain` | To do |
 | STA-37 | Web: Search page and similar repos | To do |
@@ -230,3 +230,23 @@ With the recorded 8.6 s median from the watermark to MongoDB at 10x, a new alert
 
 - No repo of that day was alerted before it was on GitHub Trending, so there is no "hours earlier" to draw. The chart shows each Trending repo's highest attention and which ones alerted.
 - The targets on the Accuracy page are the team's own: spec SC-002 and SC-003, and the HyperLogLog decision of 1 December.
+
+### STA-34: search engine (12 Dec)
+
+**Built**, in `app/search/`, usable without HTTP:
+
+- `embedder.py`: all-MiniLM-L6-v2 with ONNX Runtime, from the enricher's own `model.onnx` and `tokenizer.json`. 256 tokens, mean pooling over the mask, length 1.
+- `lsh.py`: band keys from the stored `lsh_config`, with its own `bands` and `rowsPerBand`. Read once, never written.
+- `ranker.py`: exact cosine in float64, top 10, equal scores by name.
+- `engine.py`: the three steps, with a log line per query giving keys, candidates and milliseconds.
+
+**Checked** on the recorded data:
+
+- The band keys of all 48,450 stored embeddings, worked out again: identical to the stored `lshBands`, 0 of 775,200 keys different.
+- Speed over 5 rounds of the 20 written queries, from the host: median 0.4 s, 95% within 0.65 to 0.8 s, and one of 100 over 1 s (1.03 s). About 3,900 candidates per query, 6,427 at most. Embedding takes 5 ms, MongoDB about 320 ms, ranking about 65 ms.
+
+**Decided**
+
+- Sums are added in the same order as the Scala loops (`ordered_sum`). Repos with the same description have the same embedding and must get exactly the same score, so that they are ranked by name. numpy's own matrix product can round them differently.
+- Candidates' embeddings are read from MongoDB's bytes (`raw_embeddings.py`), because decoding them the usual way took half of the time and one query went over 1 s. All 48,450 come out identical to pymongo's. Anything that isn't 384 doubles is decoded the usual way.
+- `tokenizer.json` says 128 tokens. The enricher uses 256, so the API does too.
