@@ -809,6 +809,398 @@ select:hover,
   text-align: right;
 }
 
+/* ---- Shared pieces */
+
+.muted {
+  color: var(--ink-2);
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-left: 0.5rem;
+  border-radius: 2px;
+}
+
+.swatch-series {
+  background: var(--series-1);
+}
+
+.swatch-muted,
+.bar-muted {
+  background: var(--axis);
+}
+
+.swatch-alert {
+  background: color-mix(in srgb, var(--series-2) 40%, var(--surface));
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+
+.legend .line-key {
+  vertical-align: middle;
+}
+
+.bar-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  min-height: 36px;
+}
+
+.bar-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---- Repo detail */
+
+.repo-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.repo-detail .page-header {
+  margin-bottom: 0.75rem;
+}
+
+.repo-detail h1 {
+  overflow-wrap: anywhere;
+}
+
+.repo-detail section > h2 {
+  margin-bottom: 0.75rem;
+}
+
+.repo-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.5rem;
+}
+
+.repo-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-right: 0.5rem;
+}
+
+.why h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.why h2 .chip {
+  font-weight: 400;
+}
+
+.why p {
+  max-width: 75ch;
+  margin-bottom: 0.35rem;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 1rem 1.5rem;
+}
+
+.facts dt {
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+
+.facts dd {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.facts small {
+  display: block;
+  font-weight: 400;
+}
+
+.readme {
+  display: flow-root; /* its margins count as its height, which decides whether it is cut */
+  max-width: 80ch;
+  overflow-wrap: anywhere;
+}
+
+.readme-cut {
+  max-height: 560px;
+  overflow: hidden;
+  mask-image: linear-gradient(#000 calc(100% - 64px), transparent);
+}
+
+.readme-more {
+  margin-top: 0.75rem;
+}
+
+.readme :is(h1, h2, h3, h4) {
+  margin: 1.6em 0 0.6em;
+}
+
+.readme > :first-child {
+  margin-top: 0;
+}
+
+.readme h1 {
+  font-size: 1.375rem;
+}
+
+.readme h2 {
+  font-size: 1.1875rem;
+}
+
+.readme :is(p, ul, ol, blockquote, pre, table) {
+  margin: 0 0 1em;
+}
+
+.readme img {
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+}
+
+.readme code {
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  background: var(--sunken);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.875em;
+}
+
+.readme pre {
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  border-radius: 8px;
+  background: var(--sunken);
+}
+
+.readme pre code {
+  padding: 0;
+  background: none;
+}
+
+.readme blockquote {
+  margin-inline: 0;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  background: var(--sunken);
+  color: var(--ink-2);
+}
+
+.readme blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.readme table {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.readme :is(th, td) {
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--line);
+}
+
+/* ---- Insights */
+
+.insights-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.insights-layout > .wide {
+  grid-column: 1 / -1;
+}
+
+.insights-layout .chart-figure figcaption p {
+  max-width: 85ch;
+}
+
+.heatmap {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  font-size: 0.8125rem;
+}
+
+.heatmap-row {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.heatmap-cells {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  gap: 2px;
+}
+
+/* One hue, from the panel's own grey for nothing to the full colour at the row's peak. */
+.heatmap-cells > span {
+  height: 24px;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--series-1) calc(var(--share, 0) * 100%), var(--sunken));
+}
+
+.heatmap-cells > span:hover {
+  outline: 2px solid var(--ink);
+}
+
+.heatmap-peak {
+  font-variant-numeric: tabular-nums;
+}
+
+.heatmap-hours {
+  color: var(--ink-2);
+  font-size: 0.75rem;
+}
+
+.heatmap-hours .heatmap-cells > span {
+  height: auto;
+  outline: none;
+  background: none;
+  white-space: nowrap;
+}
+
+.heatmap-tooltip {
+  position: absolute;
+  z-index: 1;
+  padding-bottom: 8px;
+  pointer-events: none;
+  transform: translateY(-100%);
+}
+
+.heatmap-tooltip-left {
+  transform: translate(-100%, -100%);
+}
+
+.bar-columns .bar-list {
+  columns: 2;
+  column-gap: 3rem;
+}
+
+.bar-columns li {
+  break-inside: avoid;
+}
+
+/* ---- Accuracy */
+
+.accuracy-layout {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.structure > .muted {
+  max-width: 85ch;
+  margin-top: 0.2rem;
+}
+
+.verdict,
+.structure-empty {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.verdict svg,
+.structure-empty svg {
+  flex: none;
+  margin-top: 0.2rem;
+  color: var(--ink-2);
+}
+
+.structure-empty {
+  padding-block: 1rem;
+  color: var(--ink-2);
+}
+
+.structure-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 1.25rem 2.5rem;
+  margin-top: 1rem;
+}
+
+.structure-body > * {
+  min-width: 0;
+}
+
+.structure-body figcaption {
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+
+.runs-table-scroll {
+  overflow-x: auto;
+}
+
+.runs-table {
+  font-size: 0.875rem;
+}
+
+.runs-table :is(th, td) {
+  padding: 0.55rem 0 0.55rem 1rem;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  vertical-align: bottom;
+}
+
+.runs-table :is(td, tbody th) {
+  white-space: nowrap;
+}
+
+.runs-table :is(th, td):first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.runs-table tbody th {
+  color: var(--ink);
+  font-size: inherit;
+}
+
+.runs-table th svg {
+  margin-left: 0.4rem;
+  color: var(--link);
+  vertical-align: -2px;
+}
+
+.runs-table .runs-group th {
+  padding-top: 1rem;
+  font-weight: 600;
+}
+
+.runs-table .exact-row :is(th, td) {
+  color: var(--ink-2);
+}
+
 /* ---- Notices and loading */
 
 .notice {
@@ -880,8 +1272,14 @@ select:hover,
 }
 
 @media (max-width: 960px) {
-  .rising-layout {
+  .rising-layout,
+  .insights-layout,
+  .structure-body {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bar-columns .bar-list {
+    columns: 1;
   }
 }
 
@@ -943,6 +1341,25 @@ select:hover,
   .panel,
   .chart-figure {
     padding: 1rem;
+  }
+
+  /* The name goes above its row of hours. */
+  .heatmap-row {
+    grid-template-columns: minmax(0, 1fr) 40px;
+    gap: 0.1rem 0.5rem;
+  }
+
+  .heatmap-name {
+    grid-column: 1 / -1;
+    margin-top: 0.4rem;
+  }
+
+  .heatmap-hours > :first-child {
+    display: none;
+  }
+
+  .heatmap-hours .heatmap-cells > span {
+    font-size: 0.625rem;
   }
 
   /* The brand and the theme button, then the badge, then the pages. */

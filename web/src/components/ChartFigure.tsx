@@ -4,8 +4,9 @@ interface Props {
   title: string;
   note?: ReactNode;
   children: ReactNode;
-  /** The chart's numbers: every value must be readable without hovering, or seeing, the chart. */
-  table: { columns: string[]; rows: ReactNode[][] };
+  /** The chart's numbers: every value must be readable without hovering, or seeing, the chart. Left out
+   * only where they are already on the page. */
+  table?: { columns: string[]; rows: ReactNode[][] };
 }
 
 /** A chart with its title and, behind a link, the same numbers as a table. */
@@ -17,6 +18,13 @@ export function ChartFigure({ title, note, children, table }: Props) {
         {note && <p>{note}</p>}
       </figcaption>
       {children}
+      {table && <ChartTable title={title} table={table} />}
+    </figure>
+  );
+}
+
+function ChartTable({ title, table }: { title: string; table: NonNullable<Props["table"]> }) {
+  return (
       <details className="chart-table">
         <summary>Show as a table</summary>
         <div className="chart-table-scroll" tabIndex={0} role="region" aria-label={`${title}, as a table`}>
@@ -42,7 +50,6 @@ export function ChartFigure({ title, note, children, table }: Props) {
           </table>
         </div>
       </details>
-    </figure>
   );
 }
 

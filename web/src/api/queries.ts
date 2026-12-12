@@ -2,7 +2,17 @@
 
 import { keepPreviousData, QueryClient, useQuery } from "@tanstack/react-query";
 import { ApiError, getJson } from "./client";
-import type { AlertFilters, AlertPage, Status, Top, WindowSeries } from "./types";
+import type {
+  AlertFilters,
+  AlertPage,
+  DayInsights,
+  Evaluation,
+  InsightDays,
+  Repo,
+  Status,
+  Top,
+  WindowSeries,
+} from "./types";
 
 /** Worth asking again: the API or MongoDB is down. A 404 or a 422 stays what it is. */
 export function isOutage(error: unknown): boolean {
@@ -28,6 +38,8 @@ export const keys = {
   windows: ["windows"] as const,
   alerts: ["alerts"] as const,
   alertList: (filters: AlertFilters, limit: number) => ["alerts", filters, limit] as const,
+  repos: ["repo"] as const,
+  repo: (repo: string) => ["repo", repo] as const,
 };
 
 export const useStatus = () =>
@@ -45,3 +57,25 @@ export const useAlerts = (filters: AlertFilters, limit: number) =>
     queryFn: ({ signal }) => getJson<AlertPage>("/alerts", { ...filters, limit }, signal),
     placeholderData: keepPreviousData, // a filter change keeps the old rows until the new ones are here
   });
+
+/** The path of owner/name, with both parts encoded. The same for the API and for the app's own pages. */
+export const repoPath = (repo: string) => `/repos/${repo.split("/").map(encodeURIComponent).join("/")}`;
+
+export const useRepo = (repo: string) =>
+  useQuery({ queryKey: keys.repo(repo), queryFn: ({ signal }) => getJson<Repo>(repoPath(repo), {}, signal) });
+
+export const useInsightDays = () =>
+  useQuery({
+    queryKey: ["insight-days"],
+    queryFn: ({ signal }) => getJson<InsightDays>("/insights/days", {}, signal),
+  });
+
+export const useInsights = (day: string | undefined) =>
+  useQuery({
+    queryKey: ["insights", day],
+    queryFn: ({ signal }) => getJson<DayInsights>("/insights", { day }, signal),
+    placeholderData: keepPreviousData,
+  });
+
+export const useEvaluation = () =>
+  useQuery({ queryKey: ["eval"], queryFn: ({ signal }) => getJson<Evaluation>("/eval", {}, signal) });

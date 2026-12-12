@@ -37,7 +37,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
       // The stream only sends changes, so whatever happened before it opened has to be loaded.
       source.onopen = () => {
         setConnection("open");
-        for (const queryKey of [keys.status, keys.top, keys.windows, keys.alerts]) {
+        for (const queryKey of [keys.status, keys.top, keys.windows, keys.alerts, keys.repos]) {
           void client.invalidateQueries({ queryKey });
         }
       };
@@ -56,11 +56,13 @@ export function LiveProvider({ children }: { children: ReactNode }) {
       source.addEventListener("window", () => {
         void client.invalidateQueries({ queryKey: keys.top });
         void client.invalidateQueries({ queryKey: keys.windows });
+        void client.invalidateQueries({ queryKey: keys.repos }); // an open repo's history may have grown
       });
 
       source.addEventListener("alert", (event) => {
         const alert: Alert = JSON.parse(event.data);
         showAlert(client, alert);
+        void client.invalidateQueries({ queryKey: keys.repo(alert.repo) });
         setJustChanged((ids) => new Set(ids).add(alert._id));
         setTimeout(() => setJustChanged((ids) => new Set([...ids].filter((id) => id !== alert._id))), HIGHLIGHT_MS);
 

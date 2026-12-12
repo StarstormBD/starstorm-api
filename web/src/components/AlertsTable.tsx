@@ -8,9 +8,11 @@ interface Props {
   alerts: Alert[];
   /** On a repo's own page, its name is already in the heading. */
   showRepo?: boolean;
+  /** A reason the page already shows. The explainer gives all of a repo's alerts the same one. */
+  shownReason?: string;
 }
 
-export function AlertsTable({ alerts, showRepo = true }: Props) {
+export function AlertsTable({ alerts, showRepo = true, shownReason }: Props) {
   const { justChanged } = useLive();
   return (
     <table className="alerts-table">
@@ -34,14 +36,27 @@ export function AlertsTable({ alerts, showRepo = true }: Props) {
       </thead>
       <tbody>
         {alerts.map((alert) => (
-          <AlertRow key={alert._id} alert={alert} showRepo={showRepo} changed={justChanged.has(alert._id)} />
+          <AlertRow
+            key={alert._id}
+            alert={alert}
+            showRepo={showRepo}
+            showReason={alert.reason !== shownReason}
+            changed={justChanged.has(alert._id)}
+          />
         ))}
       </tbody>
     </table>
   );
 }
 
-function AlertRow({ alert, showRepo, changed }: { alert: Alert; showRepo: boolean; changed: boolean }) {
+interface RowProps {
+  alert: Alert;
+  showRepo: boolean;
+  showReason: boolean;
+  changed: boolean;
+}
+
+function AlertRow({ alert, showRepo, showReason, changed }: RowProps) {
   const active = alert.status === "active";
   return (
     <tr className={changed ? "just-changed" : undefined}>
@@ -62,7 +77,7 @@ function AlertRow({ alert, showRepo, changed }: { alert: Alert; showRepo: boolea
             {CATEGORY_NAMES[alert.category ?? "unexplained"]}
           </span>
         </div>
-        {alert.reason && <p className="alert-reason">{alert.reason}</p>}
+        {alert.reason && showReason && <p className="alert-reason">{alert.reason}</p>}
       </td>
       <td data-label="Started (UTC)">
         <time dateTime={alert.start}>

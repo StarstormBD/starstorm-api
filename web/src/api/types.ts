@@ -84,3 +84,104 @@ export interface AlertFilters {
   suspicious?: true;
   category?: Category | "unexplained";
 }
+
+export interface Baseline {
+  meanAttention?: number;
+  stddevAttention?: number;
+  windows?: number;
+  days?: string[];
+}
+
+export interface RepoWindow {
+  windowStart: string;
+  stars?: number;
+  forks?: number;
+  attention?: number;
+}
+
+export interface Repo {
+  _id: string;
+  firstSeen?: string;
+  lastSeen?: string;
+  totalStars?: number;
+  totalForks?: number;
+  peakAttention?: number;
+  enrichStatus?: "pending" | "fetched" | "not_found";
+  description?: string;
+  topics?: string[];
+  readme?: string;
+  searchable: boolean;
+  baseline: Baseline | null;
+  history: RepoWindow[];
+  alerts: Alert[];
+}
+
+export interface PeakHour {
+  hour: number;
+  eventType: string;
+  events: number;
+  windows: number;
+}
+
+export interface TrendDuration {
+  repo: string;
+  alertId: string;
+  start: string;
+  end: string;
+  durationMinutes: number;
+}
+
+export interface CategoryCount {
+  category: Category | "unexplained";
+  alerts: number;
+}
+
+export interface TrendingLead {
+  repo: string;
+  firstTrendingAt: string;
+  alreadyTrending: boolean;
+  peakAttention: number;
+  alertId?: string;
+  alertStart?: string;
+  hoursEarlier?: number;
+}
+
+export interface Insight<Row> {
+  computedAt?: string;
+  rows: Row[];
+}
+
+export interface DayInsights {
+  day: string | null;
+  peak_hours: Insight<PeakHour> | null;
+  trend_duration: Insight<TrendDuration> | null;
+  top_categories: Insight<CategoryCount> | null;
+  trending_lead: Insight<TrendingLead> | null;
+}
+
+export interface InsightDays {
+  items: string[];
+}
+
+export type StructureName = "hll" | "cms_top10" | "cms_star_farm" | "bloom" | "lsh";
+
+export interface Cost {
+  memoryBytes?: number;
+  timeMs?: number;
+}
+
+export interface EvalRun {
+  _id: string;
+  params: Record<string, number>;
+  metric?: string;
+  error?: number;
+  extraMetrics: Record<string, number>;
+  approx?: Cost;
+  exact?: Cost;
+  dataset?: string;
+  runAt?: string;
+}
+
+export interface Evaluation {
+  items: { structure: StructureName; runs: EvalRun[] }[];
+}

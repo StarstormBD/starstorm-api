@@ -1,6 +1,6 @@
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { WindowPoint } from "../api/types";
-import { baseAxis, cursorLine, grid, valueAxis } from "../lib/chartStyle";
+import { baseAxis, cursorLine, fromZero, grid, valueAxis } from "../lib/chartStyle";
 import { formatDate, formatNumber, formatShortDate, formatTime } from "../lib/format";
 import { hourTicks, lastDay, type TimedPoint, withGaps } from "../lib/series";
 import { ChartFigure, ChartTooltip } from "./ChartFigure";
@@ -13,6 +13,7 @@ export function UsersChart({ windows: newest }: { windows: WindowPoint[] }) {
   const points = withGaps(windows);
   const first = points[0]!.time;
   const last = points.at(-1)!.time;
+  const highest = Math.max(...points.map((point) => point.distinctUsersApprox ?? 0));
 
   return (
     <ChartFigure
@@ -39,7 +40,7 @@ export function UsersChart({ windows: newest }: { windows: WindowPoint[] }) {
             ticks={hourTicks(first, last)}
             tickFormatter={formatTime}
           />
-          <YAxis {...valueAxis} width={52} domain={[0, "auto"]} tickFormatter={formatNumber} allowDecimals={false} />
+          <YAxis {...valueAxis} {...fromZero(highest)} width={52} tickFormatter={formatNumber} />
           <Tooltip
             cursor={cursorLine}
             isAnimationActive={false}

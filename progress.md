@@ -14,7 +14,7 @@ What is built in this repo, how it was checked, and what was decided. One entry 
 | STA-30 | Web: shell, badge, Rising now, Alerts | Done |
 | STA-31 | `/repos/{owner}/{name}` | Done |
 | STA-32 | `/insights` and `/eval` | Done |
-| STA-33 | Web: Repo detail, Insights, Accuracy | To do |
+| STA-33 | Web: Repo detail, Insights, Accuracy | Done |
 | STA-34 | Search engine: embedding, band keys, ranking | To do |
 | STA-35 | `/search` and `/repos/{owner}/{name}/similar` | To do |
 | STA-36 | Search parity with the Scala `SearchMain` | To do |
@@ -206,3 +206,27 @@ With the recorded 8.6 s median from the watermark to MongoDB at 10x, a new alert
 **Open**
 
 - LSH has no runs yet. STA-13's 8 documents are in `starstorm_eval`, which isn't on this PC. Once Omar has Reem's export, one `mongoimport` loads them and `/eval` shows them without a code change.
+
+### STA-33: Repo detail, Insights and Accuracy pages (12 Dec)
+
+**Built**
+
+- **Repo detail:** description, topics, why it's trending (the LLM's category and reason, marked as written by an AI model), new stars and forks, usual attention, the attention chart with quiet windows as zero and alerts shaded, its alerts, and the README. Its messages cover a README not fetched yet, a repo gone from GitHub, no README, and an unknown repo.
+- **Insights:** peak hours as a map of hour × event type by events per window, trend durations, categories, and GitHub Trending against our alerts. That last one is hidden when a day has none.
+- **Accuracy:** for each structure its job, the team's target and how many settings meet it, error against memory, and every run with memory and time next to the exact answer.
+- READMEs go through `rehype-sanitize`, which keeps what GitHub itself allows. Relative links and images point at the repo on GitHub.
+
+**Checked** in Chrome on the recorded day, light and dark, at 1440 px and 390 px:
+
+- The numbers match the batch job and the pipeline's notes: 252 closed trends, median 5 minutes, longest 6 h 45 min; 126 of 255 alerts with a category; 3 of 29 Trending repos alerted.
+- A README with scripts, event handlers, frames, forms, `javascript:` links and a full-screen cover: nothing ran and nothing of it was left on the page. The same in `Readme.test.tsx`.
+- LSH drawn from sample rows in a scratch database, so the section is ready for Reem's export. On the demo database it says no runs are recorded.
+
+**Fixed on the way**
+
+- An OK answer that isn't JSON was taken as data, and one broken page blanked the whole app. Both now show a message, and the navigation stays.
+
+**Decided**
+
+- No repo of that day was alerted before it was on GitHub Trending, so there is no "hours earlier" to draw. The chart shows each Trending repo's highest attention and which ones alerted.
+- The targets on the Accuracy page are the team's own: spec SC-002 and SC-003, and the HyperLogLog decision of 1 December.

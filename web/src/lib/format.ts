@@ -34,6 +34,20 @@ export function formatDuration(minutes: number): string {
   return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
 }
 
+/** 416 B, 12.8 KB, 1.2 MB, in steps of 1,024 like the pipeline's own charts */
+export function formatBytes(bytes: number): string {
+  const unit = Math.min(Math.floor(Math.log2(Math.max(bytes, 1)) / 10), 3);
+  const value = bytes / 1024 ** unit;
+  return `${unit === 0 || value >= 100 ? whole.format(value) : Number(value.toFixed(1))} ${["B", "KB", "MB", "GB"][unit]}`;
+}
+
+/** 124 ms, 3.8 s */
+export const formatMs = (ms: number) => (ms < 1000 ? `${whole.format(ms)} ms` : `${(ms / 1000).toFixed(1)} s`);
+
+const percent = new Intl.NumberFormat("en-US", { style: "percent", maximumSignificantDigits: 3 });
+/** 1.16%, 0.0919% */
+export const formatPercent = (share: number) => percent.format(share);
+
 export const CATEGORY_NAMES: Record<Category | "unexplained", string> = {
   ai_agent: "AI agent",
   mcp_server_or_claude_skill: "MCP server or Claude skill",

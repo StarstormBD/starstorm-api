@@ -1,7 +1,7 @@
 import { CheckCircle2, Moon } from "lucide-react";
-import type { CSSProperties } from "react";
 import { useTop, useWindows } from "../api/queries";
 import type { RepoScore, TopWindow } from "../api/types";
+import { Bar } from "../components/BarList";
 import { PageHeader } from "../components/PageHeader";
 import { QueryView, Skeleton, WaitingForData } from "../components/QueryView";
 import { RepoLink } from "../components/RepoLink";
@@ -109,11 +109,6 @@ function TopTen({ window }: { window: TopWindow }) {
       {exact.length > 0 && <MatchesExact approx={repos} exact={exact} />}
     </div>
   );
-}
-
-/** A bar as long as its share of the longest one. The number goes after it. */
-function Bar({ share }: { share: number }) {
-  return <span className="bar" style={{ "--share": share } as CSSProperties} aria-hidden />;
 }
 
 /** How good the Count-Min Sketch's list is (SC-002: at least 9 of 10). */
