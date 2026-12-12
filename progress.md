@@ -9,7 +9,7 @@ What is built in this repo, how it was checked, and what was decided. One entry 
 | STA-25 | FastAPI skeleton, settings, Mongo client, `/health` | Done |
 | STA-26 | `/status` for the source badge | Done |
 | STA-27 | `/top` and `/windows` | Done |
-| STA-28 | `/alerts` with filters and ordering | To do |
+| STA-28 | `/alerts` with filters and ordering | Done |
 | STA-29 | Live stream `/stream/alerts` (SSE) with the poller | To do |
 | STA-30 | Web: shell, badge, Rising now, Alerts | To do |
 | STA-31 | `/repos/{owner}/{name}` | To do |
@@ -102,3 +102,21 @@ Also decided: each ticket's branch is merged straight into `dev`, without a pull
 
 - "Latest" means the newest window that has its top 10. Two Spark queries write each `windows` document, and the distinct users usually land a few seconds before the top 10. Without this rule, each new window would first show as "no activity". The playback hit that gap on 55 polls and never showed the window early.
 - Fields stored as `null` are left out, like missing ones (`app/core/documents.py`). Spark writes an empty optional as `null`: 149 of the 255 recorded alerts have `baseline: null`.
+
+### STA-28: `/alerts` with filters and ordering (12 Dec)
+
+**Built**
+
+- `GET /alerts?status=&suspicious=&category=&limit=100&offset=0`: `items` and `total`. Active alerts first, then by start, newest first, ties by `_id`.
+- `category=unexplained` finds the alerts the LLM hasn't answered.
+- A wrong filter value is a 422 with the allowed ones, not an empty list.
+
+**Checked**
+
+- All 72 filter combinations on the 255 recorded alerts, against a filter and sort done separately in plain Python: same alerts, same order, same totals. The slowest took 38 ms.
+- `baseline`, `end`, `category`, `reason` and `explainedAt` are absent when they have no value: 149 alerts have no baseline, 3 no end, 129 no reason.
+- No recorded alert is suspicious, so `suspicious=true` is empty on that day. The filter itself is covered by a test with made-up alerts.
+
+**Decided**
+
+- "Newest first" is by the episode's start (open item 6).
