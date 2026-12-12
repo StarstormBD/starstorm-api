@@ -6,7 +6,7 @@ What is built in this repo, how it was checked, and what was decided. One entry 
 
 | Ticket | What | Status |
 |---|---|---|
-| STA-25 | FastAPI skeleton, settings, Mongo client, `/health` | To do |
+| STA-25 | FastAPI skeleton, settings, Mongo client, `/health` | Done |
 | STA-26 | `/status` for the source badge | To do |
 | STA-27 | `/top` and `/windows` | To do |
 | STA-28 | `/alerts` with filters and ordering | To do |
@@ -48,3 +48,25 @@ Settled by Omar on 12 December 2026. They answer the open items of `docs/starsto
 Also decided: each ticket's branch is merged straight into `dev`, without a pull request. A small `pytest` suite covers the rules, using fakes, so no code in this repo writes to MongoDB.
 
 ## Done
+
+### STA-25: API skeleton (12 Dec)
+
+**Built**
+
+- `app/` in three layers: `api/` (routes) → `services/` (rules) → `repositories/` (the only MongoDB code). Settings from the environment or a local `.env` (`.env.example` lists them).
+- `app/core/mongo.py`: one client for the process. Repositories get a `ReadOnlyDatabase` with only `find`, `find_one` and `count_documents`, so they have no way to write.
+- `app/core/errors.py`: every error is `{"error": {"code", "message"}}`. MongoDB down or timing out is a 503 `service_unavailable`.
+- `app/core/logging.py`: one log line per request with its path, status and time.
+- `/health`: MongoDB, `status`, `lsh_config`, the model files, and whether search can run.
+- `Dockerfile` (python:3.11-slim, dependencies from `uv.lock`, not root). The model is mounted, not copied in.
+
+**Checked**
+
+- `/health` and `/docs` answer 200 against the demo database, from the host and from the container.
+- MongoDB stopped: `/health` gives the 503 after about 3 s. Started again: 200, without restarting the API.
+- `tests/test_read_only.py` scans `app/` and `scripts/` for every pymongo write or index call and finds none.
+
+**Decided**
+
+- `/health` is itself a 503 when MongoDB is down, like every other endpoint. It stays 200 when only search is unavailable.
+- MongoDB gets 3 s to answer instead of pymongo's 30 s, so a page shows the problem quickly.

@@ -1,0 +1,67 @@
+"""The connection to MongoDB, and the only door to it: a read-only one.
+
+The API must never write (constitution IV). Repositories are given a ReadOnlyDatabase, which has no
+method that writes, instead of pymongo's own database object.
+"""
+
+from collections.abc import Mapping
+from typing import Any
+
+from pymongo import MongoClient
+from pymongo.collection import Collection
+from pymongo.cursor import Cursor
+from pymongo.database import Database
+
+from app.core.settings import Settings
+
+Document = dict[str, Any]
+
+
+def create_client(settings: Settings) -> MongoClient:
+    """One client for the whole process. It connects in the background, so MongoDB may be down at startup.
+
+    The timeouts are short: a page should get "MongoDB is down" in seconds, not wait pymongo's default 30.
+    """
+    return MongoClient(
+        settings.mongo_uri,
+        tz_aware=True,  # dates come back as UTC datetimes, so they are sent out ending in Z
+        serverSelectionTimeoutMS=3_000,
+        connectTimeoutMS=3_000,
+        socketTimeoutMS=20_000,
+        appname="starstorm-api",
+    )
+
+
+class ReadOnlyCollection:
+    """The read operations of one collection."""
+
+    def __init__(self, collection: Collection) -> None:
+        self._collection = collection
+
+    def find_one(
+        self,
+        query: Mapping[str, Any],
+        projection: Mapping[str, Any] | None = None,
+        sort: list[tuple[str, int]] | None = None,
+    ) -> Document | None:
+        return self._collection.find_one(query, projection, sort=sort)
+
+    def find(self, query: Mapping[str, Any], projection: Mapping[str, Any] | None = None) -> Cursor:
+        return self._collection.find(query, projection)
+
+    def count_documents(self, query: Mapping[str, Any]) -> int:
+        return self._collection.count_documents(query)
+
+
+class ReadOnlyDatabase:
+    """One database, seen through ReadOnlyCollection."""
+
+    def __init__(self, database: Database) -> None:
+        self._database = database
+
+    def __getitem__(self, name: str) -> ReadOnlyCollection:
+        return ReadOnlyCollection(self._database[name])
+
+    def ping(self) -> None:
+        """Raises a PyMongoError when MongoDB doesn't answer."""
+        self._database.client.admin.command("ping")
