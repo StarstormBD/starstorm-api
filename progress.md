@@ -17,7 +17,7 @@ What is built in this repo, how it was checked, and what was decided. One entry 
 | STA-33 | Web: Repo detail, Insights, Accuracy | Done |
 | STA-34 | Search engine: embedding, band keys, ranking | Done |
 | STA-35 | `/search` and `/repos/{owner}/{name}/similar` | Done |
-| STA-36 | Search parity with the Scala `SearchMain` | To do |
+| STA-36 | Search parity with the Scala `SearchMain` | Done |
 | STA-37 | Web: Search page and similar repos | To do |
 | STA-38 | Docker compose, smoke script, README, full check | To do |
 
@@ -267,3 +267,26 @@ With the recorded 8.6 s median from the watermark to MongoDB at 10x, a new alert
 
 - `/similar` works without the model, because it needs only the stored embedding. That follows the proposal and the Scala `SearchMain`. The ticket's "both" reads as if it didn't.
 - The model is loaded in the background at startup, so the first search isn't slow.
+
+### STA-36: search parity with the Scala `SearchMain` (12 Dec)
+
+**Built**
+
+- `scripts/search_parity.py` (`uv run python -m scripts.search_parity`, about 2 minutes): the 20 written queries and 20 similar-repo lookups through `app/search` and through the pipeline's own jar. It compares the embeddings, band keys, names, order, labels and scores, and ends with an error on any difference the contracts don't allow. Nothing in the pipeline was changed.
+
+**Result**, on the recorded 10x data (48,450 searchable repos, 16 bands × 8 bits), for the report:
+
+| Check | Result |
+|---|---|
+| Query embeddings, 20 queries | lowest cosine 1.000000000000, largest difference in one number 2.0e-07 |
+| Band keys of those queries | 0 of 320 differ |
+| Free-text top 10s | 20 of 20 identical, 0 with ties in another order |
+| Similar-repo top 10s | 20 of 20 identical, 0 with ties in another order |
+| Unexplained differences | 0 |
+
+The 20 similar-repo lookups are the same on every run: 10 repos embedded from their README and 10 from a description only.
+
+**Checked**
+
+- That the script can fail: tests with a swapped order, another repo in last place, a different score, a different label and missing results are all reported. They found two cases the first version let through.
+- `SearchMain` prints scores with 4 decimals, so scores are compared to that precision.
