@@ -4,9 +4,11 @@ The API must never write (constitution IV). Repositories are given a ReadOnlyDat
 method that writes, instead of pymongo's own database object.
 """
 
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from typing import Any
 
+from bson.codec_options import CodecOptions
+from bson.raw_bson import RawBSONDocument
 from pymongo import MongoClient
 from pymongo.collection import Collection
 from pymongo.cursor import Cursor
@@ -48,6 +50,11 @@ class ReadOnlyCollection:
 
     def find(self, query: Mapping[str, Any], projection: Mapping[str, Any] | None = None) -> Cursor:
         return self._collection.find(query, projection)
+
+    def find_raw(self, query: Mapping[str, Any], projection: Mapping[str, Any]) -> Iterator[bytes]:
+        """Like find, but each document as its BSON bytes, for a reader faster than pymongo's own."""
+        raw = self._collection.with_options(CodecOptions(document_class=RawBSONDocument))
+        return (bytes(document.raw) for document in raw.find(query, projection))
 
     def count_documents(self, query: Mapping[str, Any]) -> int:
         return self._collection.count_documents(query)
