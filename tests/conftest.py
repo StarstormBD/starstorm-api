@@ -17,7 +17,7 @@ def database() -> FakeDatabase:
 @pytest.fixture
 def client(database: FakeDatabase, tmp_path: Path) -> Iterator[TestClient]:
     """The whole app over a fake database, with no embedding model."""
-    app = create_app(Settings(_env_file=None, model_dir=tmp_path, mongo_uri="mongodb://localhost:1"))
+    settings = Settings(_env_file=None, model_dir=tmp_path, sse_poll_seconds=3600)
+    app = create_app(settings, database)
     with TestClient(app, raise_server_exceptions=False) as client:
-        app.state.database = database
         yield client

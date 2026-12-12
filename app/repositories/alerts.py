@@ -18,5 +18,9 @@ class AlertsRepository:
     def page(self, query: Mapping[str, Any], limit: int, offset: int) -> list[Document]:
         return list(self._collection.find(query).sort(ACTIVE_THEN_NEWEST).skip(offset).limit(limit))
 
+    def all(self) -> list[Document]:
+        """Every alert, for the live poller. The collection holds a few hundred small documents per day."""
+        return list(self._collection.find({}))
+
     def count(self, query: Mapping[str, Any]) -> int:
         return self._collection.count_documents(query)

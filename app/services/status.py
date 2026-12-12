@@ -19,7 +19,10 @@ def badge_label(status: Document) -> str:
 
 
 def get_status(repository: StatusRepository) -> Status:
-    document = repository.get()
+    return describe_status(repository.get())
+
+
+def describe_status(document: Document | None) -> Status:
     if document is None:
         return Status(available=False)
     return Status(available=True, label=badge_label(document), **present(document))
