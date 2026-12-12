@@ -11,7 +11,7 @@ What is built in this repo, how it was checked, and what was decided. One entry 
 | STA-27 | `/top` and `/windows` | Done |
 | STA-28 | `/alerts` with filters and ordering | Done |
 | STA-29 | Live stream `/stream/alerts` (SSE) with the poller | Done |
-| STA-30 | Web: shell, badge, Rising now, Alerts | To do |
+| STA-30 | Web: shell, badge, Rising now, Alerts | Done |
 | STA-31 | `/repos/{owner}/{name}` | To do |
 | STA-32 | `/insights` and `/eval` | To do |
 | STA-33 | Web: Repo detail, Insights, Accuracy | To do |
@@ -144,3 +144,30 @@ With the recorded 8.6 s median from the watermark to MongoDB at 10x, a new alert
 - The first poll after a start sends nothing: the page loads its data on every (re)connect.
 - A browser that stops reading is cut off after 1,000 waiting events. It reconnects and loads everything again.
 - An alert with missing fields no longer breaks `/alerts`: the repo and the start are also in the `_id`.
+
+### STA-30: web app shell, source badge, Rising now and Alerts (12 Dec)
+
+**Built**
+
+- `web/`: React, TypeScript, Vite and Recharts. One top bar with the pages and the source badge, light and dark themes, and layouts for laptop, tablet and phone. The font is bundled, so the app needs no internet.
+- `src/live/LiveProvider.tsx`: one live connection for the whole app. It updates the badge, loads the top 10 and the chart again on each new window, and puts each changed alert into every loaded list by its `_id`.
+- **Rising now:** the top 10 with the "Matches exact: n/10" note, and the distinct-users chart with its numbers as a table.
+- **Alerts:** active on top, with filters for status, category and suspicious only. The filters are in the address, so a filtered list can be shared. Changed rows light up for a few seconds.
+- Insights, Accuracy, Search and Repo detail are in the navigation or linked, and say they aren't built yet.
+
+**Checked** in Chrome, starting from an empty scratch database into which the recorded run was played:
+
+- Both pages went from "Waiting for data" through all 7 windows and every alert change (opened, updated, closed, explained) without a reload.
+- Cases the recorded day doesn't have: a quiet window, a suspicious alert, the fixed rule, live mode with a delayed file, and an LLM reason containing HTML, which shows as plain text.
+- MongoDB stopped: the page says so, and recovers by itself.
+- API stopped: the badge shows "Reconnecting" and the rows stay. Once it is back, the page has the change it missed and the next live one.
+- No sideways scrolling at 390 px and 820 px, and no console errors.
+
+**Fixed on the way**
+
+- After a switch from the replay to live mode, the newest 288 windows can span from March 2025 to today. The chart now shows only the 24 hours up to the newest window.
+- Vite's dev proxy kept the live stream open after the API behind it had stopped, so the app never reconnected. `vite.config.ts` closes it now. nginx has to pass the same check in STA-38.
+
+**Decided**
+
+- The alerts table calls the baseline "Usual score". An alert without one says "No baseline", and one opened by the fixed rule says "Fixed threshold".
