@@ -7,7 +7,7 @@ What is built in this repo, how it was checked, and what was decided. One entry 
 | Ticket | What | Status |
 |---|---|---|
 | STA-25 | FastAPI skeleton, settings, Mongo client, `/health` | Done |
-| STA-26 | `/status` for the source badge | To do |
+| STA-26 | `/status` for the source badge | Done |
 | STA-27 | `/top` and `/windows` | To do |
 | STA-28 | `/alerts` with filters and ordering | To do |
 | STA-29 | Live stream `/stream/alerts` (SSE) with the poller | To do |
@@ -70,3 +70,16 @@ Also decided: each ticket's branch is merged straight into `dev`, without a pull
 
 - `/health` is itself a 503 when MongoDB is down, like every other endpoint. It stays 200 when only search is unavailable.
 - MongoDB gets 3 s to answer instead of pymongo's 30 s, so a page shows the problem quickly.
+
+### STA-26: `/status` for the source badge (12 Dec)
+
+**Built**
+
+- `GET /status`: the producer's `status` document plus `label`, the badge's text. Fields the document doesn't have are left out, such as `speed` in live mode.
+- With no `status` document: 200 with only `available: false`.
+
+**Checked**
+
+- Recorded 10x run: "Replay · 10x · GitHub time 23:59 UTC".
+- With made-up documents, in the tests: a live run ("Live, about 1 h behind", with the next file's time), a delayed file, a replay that has sent nothing yet, and no document.
+- POST, PUT, PATCH and DELETE all give 405, and a test checks that every endpoint is a GET. Nothing can change the source or speed.
