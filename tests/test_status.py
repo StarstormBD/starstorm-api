@@ -59,3 +59,8 @@ def test_pipeline_not_started(client: TestClient) -> None:
     response = client.get("/status")
     assert response.status_code == 200
     assert response.json() == {"available": False}
+
+
+def test_a_field_stored_as_null_is_left_out(client: TestClient, database: FakeDatabase) -> None:
+    database.collections["status"] = [{**LIVE, "speed": None}]
+    assert "speed" not in client.get("/status").json()
