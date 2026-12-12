@@ -1,4 +1,5 @@
-import { NavLink, Outlet } from "react-router";
+import { NavLink, Outlet, useLocation } from "react-router";
+import { ErrorBoundary } from "./ErrorBoundary";
 import { SourceBadge } from "./SourceBadge";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -13,6 +14,7 @@ const PAGES = [
 
 /** What every page shares: the navigation and the source badge. */
 export function Shell() {
+  const { pathname } = useLocation();
   return (
     <>
       <a className="skip-link" href="#content">
@@ -36,7 +38,9 @@ export function Shell() {
         </div>
       </header>
       <main id="content" tabIndex={-1}>
-        <Outlet />
+        <ErrorBoundary key={pathname}>
+          <Outlet />
+        </ErrorBoundary>
       </main>
     </>
   );
