@@ -8,6 +8,8 @@ from fastapi.responses import JSONResponse
 from pymongo.errors import ConnectionFailure, PyMongoError
 from starlette.exceptions import HTTPException
 
+from app.search.engine import SearchUnavailableError
+
 log = logging.getLogger(__name__)
 
 
@@ -34,6 +36,11 @@ def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(ApiError)
     def api_error(_: Request, error: ApiError) -> JSONResponse:
         return error_response(error.status, error.code, error.message)
+
+    @app.exception_handler(SearchUnavailableError)
+    def search_unavailable(request: Request, error: SearchUnavailableError) -> JSONResponse:
+        log.warning("%s: %s", request.url.path, error)
+        return error_response(503, "search_unavailable", "Search isn't available yet.")
 
     @app.exception_handler(PyMongoError)
     def mongo_error(request: Request, error: PyMongoError) -> JSONResponse:

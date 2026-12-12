@@ -58,6 +58,13 @@ class SearchEngine:
         """The repos closest to `repo`, by its stored embedding as it is. Never the repo itself."""
         return self._closest(self.index(), embedding, repo, time.perf_counter())
 
+    def warm_up(self) -> None:
+        """Loads the model before the first search needs it, if it is there."""
+        try:
+            self.embedder()
+        except Exception as error:
+            log.warning("Search isn't ready: %s", error)
+
     def embedder(self) -> Embedder:
         """The model, loaded once, at the first use."""
         with self._lock:
