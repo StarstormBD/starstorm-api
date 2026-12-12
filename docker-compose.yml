@@ -1,0 +1,43 @@
+# StarStorm's read side: the API and the web app, next to the pipeline's MongoDB.
+#
+#   docker compose up -d --build      then open http://localhost:8080
+#
+# Start the pipeline first (starstorm-pipeline: `docker compose up -d`): this joins its Docker network, where
+# MongoDB is called `mongo`. Settings can be changed in .env; see README.md.
+# Ports are bound to 127.0.0.1 only: nothing here has a login.
+
+name: starstorm-app
+
+services:
+
+  api:
+    image: starstorm/api:dev
+    build: .
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+      MONGO_DATABASE: ${MONGO_DATABASE:-starstorm}
+      MODEL_DIR: /models/all-MiniLM-L6-v2
+      SSE_POLL_SECONDS: ${SSE_POLL_SECONDS:-2}
+      CORS_ORIGINS: http://localhost:${WEB_HOST_PORT:-8080}
+    volumes:
+      # The enricher's embedding model, from the pipeline's scripts/download-model.sh. Never written to.
+      - ${MODELS_PATH:-../starstorm-pipeline/data/models}:/models:ro
+    networks: [pipeline]
+    ports:
+      - "127.0.0.1:${API_HOST_PORT:-8000}:8000"
+    restart: unless-stopped
+
+  web:
+    image: starstorm/web:dev
+    build: web
+    depends_on: [api]
+    networks: [pipeline]
+    ports:
+      - "127.0.0.1:${WEB_HOST_PORT:-8080}:80"
+    restart: unless-stopped
+
+networks:
+  pipeline:
+    external: true
+    # <the pipeline's compose project>_default. Another one for a copy of the database; see README.md.
+    name: ${PIPELINE_NETWORK:-starstorm_default}

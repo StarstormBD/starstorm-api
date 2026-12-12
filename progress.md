@@ -19,7 +19,7 @@ What is built in this repo, how it was checked, and what was decided. One entry 
 | STA-35 | `/search` and `/repos/{owner}/{name}/similar` | Done |
 | STA-36 | Search parity with the Scala `SearchMain` | Done |
 | STA-37 | Web: Search page and similar repos | Done |
-| STA-38 | Docker compose, smoke script, README, full check | To do |
+| STA-38 | Docker compose, smoke script, README, full check | Done |
 
 ## The data everything is checked against
 
@@ -304,3 +304,42 @@ The 20 similar-repo lookups are the same on every run: 10 repos embedded from th
 - With the similar-repos lookup slowed to 4 seconds, the rest of the repo page was there within 1 second.
 - The messages for nothing found and for search not being ready, both with mocked answers. The recorded data never gives an empty search.
 - No sideways scrolling at 390 px, and no console errors.
+
+### STA-38: docker compose, smoke test, README (12 Dec)
+
+**Built**
+
+- `docker-compose.yml`: `api` and `web`, joining the pipeline's Docker network, with the model mounted read-only. Ports 8080 (app) and 8000 (API), on this PC only.
+- `web/`: built with Node, served by nginx, which forwards `/api` and passes the live stream on as it comes. A content security policy keeps the browser from running anything a README could bring in.
+- `scripts/smoke.py` (`uv run python -m scripts.smoke`): calls every endpoint and page once. It compares itself with the API's own list, so a new endpoint can't be left out.
+- `README.md`: running it with the pipeline or from a dump of a recorded day, settings, development, troubleshooting.
+- `data/dumps/starstorm-demo.archive.gz` (212 MB, not in git): the recorded 10x day with its insights and accuracy runs. It restores in a few minutes.
+- `docs/screenshots/`: all pages, for the report.
+
+**Checked**
+
+- A fresh clone from GitHub, an empty MongoDB and only the README's commands: the dump restored 673,067 documents, the smoke test passed, and all six pages opened without a console error. Both test suites pass there too (105 Python, 25 web).
+- Live, through the containers, at the real 10x pace: recorded windows and alerts played back, one window every 30 s. Each was on the open page within 2 s of reaching MongoDB, reasons included.
+- The API stopped, removed and replaced under an open page: "Reconnecting", then live again. This is the check Vite's proxy failed in STA-30.
+- An empty database: every endpoint answers, and every page says what it is waiting for.
+
+**Search timings for the report**, inside Docker, 5 rounds of the 20 written queries, 48,450 searchable repos, about 3,900 repos compared per query:
+
+| Step | Median | 95% within | Slowest |
+|---|---|---|---|
+| Whole search, in the browser's eyes | 194 ms | 386 ms | 524 ms |
+| Embedding and band keys | 5 ms | 9 ms | 45 ms |
+| Candidates from MongoDB | 129 ms | 263 ms | 670 ms |
+| Exact ranking | 49 ms | 114 ms | 274 ms |
+
+The steps include one warm-up search of 989 ms, which the first row leaves out. The pipeline wasn't running: next to it, searches will be slower. The API used about 300 MB of memory and the web container 8 MB.
+
+**Not done**
+
+- The full 10x replay with the app open. Omar had already run it (STA-23) and asked to use its results, so its database and `stress-test.md` stand in for it. The API next to the running pipeline hasn't been measured.
+
+## Still open
+
+- **LSH on the Accuracy page:** needs Reem's export of the 8 `eval_runs` documents from `starstorm_eval`. To load it into the demo database: `docker cp lsh.json starstorm-demo-mongo-1:/lsh.json`, then `docker exec starstorm-demo-mongo-1 mongoimport --db starstorm --collection eval_runs --file lsh.json`. Then make the dump again.
+- **The repo is private**, and the course asks for a public one by 14 December.
+- **`main`** still holds only the first commit. It gets the release when Omar says so.

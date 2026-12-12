@@ -6,16 +6,16 @@
 | **Product** | StarStorm: GitHub Trend Radar (Scala pipeline over GH Archive, plus a read-only Python API and a React web app) |
 | **Team** | Omar Khalili (12217955, lead) · Ahmed (12220320) · Reem (12116170) · Remaa Saleh (12325356) |
 | **Status** | Draft v0.1, 12 Dec 2026. Written so the API and web app (F9) can be built from it |
-| **Sources** | [constitution.md](constitution.md), [ERD.md](ERD.md) (ERD-01 v0.2 plus the 1 Dec changes), [spec.md](spec.md), [contracts.md](contracts.md) (STA-5), [team-split.md](team-split.md), [course-brief.md](course-brief.md), [stress-test.md](stress-test.md) (STA-23), [search-evaluation.md](search-evaluation.md) (STA-13), the StarStorm Linear project (STA-5 to STA-24) |
+| **Sources** | [constitution.md](https://github.com/StarstormBD/starstorm-pipeline/blob/dev/documents/constitution.md), [ERD.md](https://github.com/StarstormBD/starstorm-pipeline/blob/dev/documents/ERD.md) (ERD-01 v0.2 plus the 1 Dec changes), [spec.md](https://github.com/StarstormBD/starstorm-pipeline/blob/dev/documents/spec.md), [contracts.md](https://github.com/StarstormBD/starstorm-pipeline/blob/dev/documents/contracts.md) (STA-5), [team-split.md](https://github.com/StarstormBD/starstorm-pipeline/blob/dev/documents/team-split.md), [course-brief.md](https://github.com/StarstormBD/starstorm-pipeline/blob/dev/documents/course-brief.md), [stress-test.md](https://github.com/StarstormBD/starstorm-pipeline/blob/dev/documents/stress-test.md) (STA-23), [search-evaluation.md](https://github.com/StarstormBD/starstorm-pipeline/blob/dev/documents/search-evaluation.md) (STA-13), the StarStorm Linear project (STA-5 to STA-24) |
 | **Deadline** | Final submission Mon 14 Dec 2026, 23:59 (public repo, 6–10 page report, demo video of at most 5 minutes). Presentation and live demo in weeks 14–15 (13–24 Dec) |
 
-This spec is a summary for building the read side. It adds nothing to the documents above: if it disagrees with them, the order in [README.md](README.md) wins (constitution, then ERD, then spec, then contracts). The backend details are in [starstorm-backend-infrastructure-proposal.md](starstorm-backend-infrastructure-proposal.md).
+This spec is a summary for building the read side. It adds nothing to the documents above: if it disagrees with them, the order in [README.md](https://github.com/StarstormBD/starstorm-pipeline/blob/dev/documents/README.md) wins (constitution, then ERD, then spec, then contracts). The backend details are in [starstorm-backend-infrastructure-proposal.md](starstorm-backend-infrastructure-proposal.md).
 
 ### What changed since ERD v0.2 and the spec (28 Nov)
 
 - **1 Dec decisions** (ERD header note): the spike rule is score ≥ max(data-derived floor, 5 × baseline); trend duration ends when the alert closes; the HyperLogLog target is mean error ≤ 2% and p95 ≤ 4%; the topic-based insight is SHOULD; the API and web app (F9) are out of the four-way split and are built later, reading only MongoDB.
 - **Q1 → Q2 handoff decided** (STA-5): a `repo-windows` Kafka topic; Q2 is its own streaming job. This closes the open decision in ERD §6.5.
-- **Contracts frozen** (STA-5, 2 Dec): every Kafka message, MongoDB document, `_id` format, allowed value and config key is fixed in [contracts.md](contracts.md) and in `modules/common`. The API reads exactly these shapes.
+- **Contracts frozen** (STA-5, 2 Dec): every Kafka message, MongoDB document, `_id` format, allowed value and config key is fixed in [contracts.md](https://github.com/StarstormBD/starstorm-pipeline/blob/dev/documents/contracts.md) and in `modules/common`. The API reads exactly these shapes.
 - **A `status` collection** (STA-5, STA-7, STA-12): one document written by the producer with the source, speed, GitHub time reached, last file, next file expected and a `delayed` flag. It feeds the read-only badge on every page.
 - **Search rules written down** (contracts, "Search: free text and similar repos"): the steps, the tie rule and the "no results" cases the Python API must reproduce from the Scala reference (`SimilarRepos`, `SearchMain`).
 - **Bloom filter is the default** "already enriched?" checker (STA-22, `enrich.checker = bloom`).
@@ -107,7 +107,7 @@ The ERD (§6) and the contracts are the source of truth. The backend proposal co
 - **Batch** (Spark SQL): baselines before streaming, day insights, accuracy runs.
 - **API** (Python, read-only) serves REST and pushes new alerts over SSE. **Web** (React) has the six pages.
 
-![StarStorm pipeline](images/pipeline_v0.3.png)
+![StarStorm pipeline](https://github.com/StarstormBD/starstorm-pipeline/blob/dev/documents/images/pipeline_v0.3.png?raw=true)
 
 ### 6.2 Data model
 
@@ -123,7 +123,7 @@ The repo is public, so secrets stay in `.env`. The API holds no secrets, has no 
 
 ## 7. Feature Sections
 
-Status comes from Linear. Owners from [team-split.md](team-split.md).
+Status comes from Linear. Owners from [team-split.md](https://github.com/StarstormBD/starstorm-pipeline/blob/dev/documents/team-split.md).
 
 ### F1. Replay producer (MUST) · Omar · STA-7 Done
 Reads the 12 March 2025 replay at 1x–50x (one GitHub hour in 60/S minutes, sorted within the hour) or the live feed, and publishes trimmed events keyed by repo. **API touchpoint:** `status.source`, `status.speed`, `status.githubTime` for the badge.
@@ -177,7 +177,7 @@ Searchable repos have a 384-number embedding, a `textSource` and 16 LSH band key
 Same pipeline on the current GH Archive feed; retries a late file; skipped hours are logged and left empty; baselines nightly. **API touchpoint:** `status.nextFileExpectedAt`, `status.delayed`, `status.lastFile`.
 
 ### Stress test and submission · Omar · STA-23 Done, STA-24 Backlog
-See [stress-test.md](stress-test.md). STA-24 is the report, video and submission, due 14 Dec.
+See [stress-test.md](https://github.com/StarstormBD/starstorm-pipeline/blob/dev/documents/stress-test.md). STA-24 is the report, video and submission, due 14 Dec.
 
 ## 8. Non-Functional Requirements
 

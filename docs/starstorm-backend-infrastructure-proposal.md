@@ -4,7 +4,7 @@ Dec 12, 2026 · Omar Khalili
 
 The StarStorm backend is one Python 3.11 FastAPI service that only reads MongoDB. It serves the six web pages over REST, pushes alert changes over Server-Sent Events, and runs free-text and similar-repo search with the same ONNX model, LSH hyperplanes and ranking rules as the Scala enricher. It runs in Docker next to the pipeline on a team laptop. Everything it reads is already produced by the finished pipeline (STA-5 to STA-23); this proposal covers F9 only.
 
-The [tech spec](starstorm-tech-spec.md) summarises the whole system. Where this proposal and [contracts.md](contracts.md), [ERD.md](ERD.md) or [spec.md](spec.md) disagree, those win. Items marked **Proposed** are new here and need Omar's OK; everything marked **Decided** comes from an existing document.
+The [tech spec](starstorm-tech-spec.md) summarises the whole system. Where this proposal and [contracts.md](https://github.com/StarstormBD/starstorm-pipeline/blob/dev/documents/contracts.md), [ERD.md](https://github.com/StarstormBD/starstorm-pipeline/blob/dev/documents/ERD.md) or [spec.md](https://github.com/StarstormBD/starstorm-pipeline/blob/dev/documents/spec.md) disagree, those win. Items marked **Proposed** are new here and need Omar's OK; everything marked **Decided** comes from an existing document.
 
 ## Decisions this proposal follows, and what it adds
 
@@ -110,7 +110,7 @@ starstorm-api/                  # or api/ inside starstorm-pipeline (open item 1
 
 ## Data model
 
-The API reads all nine collections and writes none. Shapes are in [contracts.md](contracts.md); this table is only what the API reads and how.
+The API reads all nine collections and writes none. Shapes are in [contracts.md](https://github.com/StarstormBD/starstorm-pipeline/blob/dev/documents/contracts.md); this table is only what the API reads and how.
 
 | Collection | Used by | Query | Index used |
 | --- | --- | --- | --- |
