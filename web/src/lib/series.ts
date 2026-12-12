@@ -1,4 +1,4 @@
-import type { WindowPoint } from "../api/types";
+import type { RepoWindow, WindowPoint } from "../api/types";
 
 const WINDOW_MS = 5 * 60_000;
 const HOUR_MS = 60 * 60_000;
@@ -34,4 +34,35 @@ export function hourTicks(first: number, last: number): number[] {
   const ticks = [];
   for (let at = Math.ceil(first / step) * step; at <= last; at += step) ticks.push(at);
   return ticks.length >= 2 ? ticks : [first, last];
+}
+
+export interface HistoryPoint {
+  time: number;
+  stars: number;
+  forks: number;
+  attention: number;
+}
+
+const DAY_MS = 24 * HOUR_MS;
+
+/** A repo's attention in every window, zero in the quiet ones, which have no row: from the start of the day
+ * it was first seen to the latest window (or the end of the day it was last seen, if that was earlier). */
+export function withQuietWindows(history: RepoWindow[], latestWindow?: string): HistoryPoint[] {
+  const first = history[0];
+  const last = history.at(-1);
+  if (!first || !last) return [];
+  const rows = new Map(history.map((row) => [Date.parse(row.windowStart), row]));
+
+  const start = Math.floor(Date.parse(first.windowStart) / DAY_MS) * DAY_MS;
+  const lastSeen = Date.parse(last.windowStart);
+  const endOfDay = (Math.floor(lastSeen / DAY_MS) + 1) * DAY_MS - WINDOW_MS;
+  const latest = latestWindow === undefined ? lastSeen : Date.parse(latestWindow);
+  const end = Math.max(lastSeen, Math.min(latest, endOfDay));
+
+  const points: HistoryPoint[] = [];
+  for (let time = start; time <= end; time += WINDOW_MS) {
+    const { stars = 0, forks = 0, attention = 0 } = rows.get(time) ?? {};
+    points.push({ time, stars, forks, attention });
+  }
+  return points;
 }

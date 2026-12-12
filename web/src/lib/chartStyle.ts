@@ -10,3 +10,14 @@ export const valueAxis = { tick, tickLine: false, axisLine: false };
 
 export const grid = { stroke: "var(--line)" };
 export const cursorLine = { stroke: "var(--axis)" };
+
+/** A value axis from 0 in round steps (1, 2 or 5 times a power of ten), at most five of them, that reaches
+ * `highest`. Recharts' own steps can be 45 or 0.95. */
+export function fromZero(highest: number): { domain: [number, number]; ticks: number[] } {
+  const rough = (highest || 1) / 5;
+  const power = 10 ** Math.floor(Math.log10(rough));
+  const step = power * ([1, 2, 5, 10].find((factor) => factor * power >= rough * 0.999) ?? 10);
+  const steps = Math.ceil((highest || 1) / step - 0.001);
+  const ticks = Array.from({ length: steps + 1 }, (_, index) => Number((index * step).toPrecision(12)));
+  return { domain: [0, ticks.at(-1)!], ticks };
+}

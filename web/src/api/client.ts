@@ -26,10 +26,8 @@ export async function getJson<T>(path: string, params: Params = {}, signal?: Abo
     throw new ApiError(0, "unreachable", "The API isn't answering.");
   }
   const body = await response.json().catch(() => null);
-  if (!response.ok) {
-    // Not the API's own error shape when the proxy in front of it answered, because the API is down.
-    const { code, message } = body?.error ?? { code: "unreachable", message: "The API isn't answering." };
-    throw new ApiError(response.status, code, message);
-  }
-  return body as T;
+  if (response.ok && body !== null) return body as T;
+  if (body?.error) throw new ApiError(response.status, body.error.code, body.error.message);
+  // Not the API's own shape: the server in front of it answered, because the API is down.
+  throw new ApiError(0, "unreachable", "The API isn't answering.");
 }
