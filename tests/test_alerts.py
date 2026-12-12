@@ -110,5 +110,20 @@ def test_bad_filters_are_rejected(client: TestClient, params: dict[str, Any]) ->
     assert (response.status_code, response.json()["error"]["code"]) == (422, "invalid_request")
 
 
+def test_an_alert_with_hardly_any_fields_does_not_break_the_feed(
+    client: TestClient, database: FakeDatabase
+) -> None:
+    damaged = {"_id": "a/b|2025-03-12T01:00:00Z", "status": "closed", "start": utc("2025-03-12T01:00:00Z")}
+    database.collections["alerts"] = [damaged]
+    assert client.get("/alerts").json()["items"] == [
+        {
+            "_id": "a/b|2025-03-12T01:00:00Z",
+            "repo": "a/b",
+            "start": "2025-03-12T01:00:00Z",
+            "status": "closed",
+        }
+    ]
+
+
 def test_no_alerts_yet(client: TestClient) -> None:
     assert client.get("/alerts").json() == {"items": [], "total": 0}

@@ -3,20 +3,24 @@
 Run it with:  uv run uvicorn app.main:app --reload
 """
 
+import asyncio
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import alerts, health, status, windows
+from app.api import alerts, health, status, stream, windows
 from app.core.errors import install_error_handlers
 from app.core.logging import RequestLog, configure_logging
 from app.core.mongo import ReadOnlyDatabase, create_client
 from app.core.settings import Settings, get_settings
+from app.live.broadcast import Broadcaster
+from app.live.poller import LivePoller
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, database: ReadOnlyDatabase | None = None) -> FastAPI:
+    """The whole app. Tests pass their own `database`; otherwise it connects to the one in the settings."""
     settings = settings or get_settings()
     configure_logging()
 
@@ -24,8 +28,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         client = create_client(settings)
         app.state.settings = settings
-        app.state.database = ReadOnlyDatabase(client[settings.mongo_database])
+        app.state.database = database or ReadOnlyDatabase(client[settings.mongo_database])
+        app.state.broadcaster = Broadcaster()
+        poller = LivePoller(app.state.database, app.state.broadcaster, settings.sse_poll_seconds)
+        polling = asyncio.create_task(poller.run())
         yield
+        polling.cancel()
+        with suppress(asyncio.CancelledError):
+            await polling
         client.close()
 
     app = FastAPI(
@@ -39,7 +49,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(RequestLog)
     install_error_handlers(app)
 
-    for module in (health, status, windows, alerts):
+    for module in (health, status, windows, alerts, stream):
         app.include_router(module.router)
     return app
 

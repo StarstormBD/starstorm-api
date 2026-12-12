@@ -2,7 +2,6 @@
 
 from typing import Any
 
-from app.core.documents import present
 from app.repositories.alerts import AlertsRepository
 from app.schemas.alerts import Alert, AlertPage, AlertStatus, CategoryFilter
 
@@ -32,6 +31,6 @@ def get_alerts(
 ) -> AlertPage:
     query = alert_filter(status, suspicious, category)
     return AlertPage(
-        items=[Alert(**present(document)) for document in repository.page(query, limit, offset)],
+        items=[Alert.from_document(document) for document in repository.page(query, limit, offset)],
         total=repository.count(query),
     )

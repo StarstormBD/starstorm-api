@@ -30,6 +30,13 @@ class WindowsRepository:
             {"top10Approx": {"$exists": True}}, TOP_FIELDS, sort=[("_id", DESCENDING)]
         )
 
+    def newest_start_with_users(self) -> str | None:
+        """The `_id` of the newest window whose distinct users are in."""
+        document = self._collection.find_one(
+            {"distinctUsersApprox": {"$exists": True}}, {"_id": 1}, sort=[("_id", DESCENDING)]
+        )
+        return document["_id"] if document else None
+
     def get(self, window_id: str) -> Document | None:
         return self._collection.find_one({"_id": window_id}, TOP_FIELDS)
 

@@ -10,7 +10,7 @@ What is built in this repo, how it was checked, and what was decided. One entry 
 | STA-26 | `/status` for the source badge | Done |
 | STA-27 | `/top` and `/windows` | Done |
 | STA-28 | `/alerts` with filters and ordering | Done |
-| STA-29 | Live stream `/stream/alerts` (SSE) with the poller | To do |
+| STA-29 | Live stream `/stream/alerts` (SSE) with the poller | Done |
 | STA-30 | Web: shell, badge, Rising now, Alerts | To do |
 | STA-31 | `/repos/{owner}/{name}` | To do |
 | STA-32 | `/insights` and `/eval` | To do |
@@ -120,3 +120,27 @@ Also decided: each ticket's branch is merged straight into `dev`, without a pull
 **Decided**
 
 - "Newest first" is by the episode's start (open item 6).
+
+### STA-29: live stream `/stream/alerts` (12 Dec)
+
+**Built**
+
+- `app/live/poller.py`: one task per API process reads the alerts, the newest window and the status every 2 s, compares them with the last time, and broadcasts what changed.
+- `app/live/broadcast.py`: one queue per open browser.
+- `GET /stream/alerts`: events `alert` (the full alert), `window` (its start) and `status` (the badge), with a `: ping` every 15 s. It uses FastAPI's own SSE support, so there is no extra library.
+
+**Checked**, with the first windows of the recorded run played back into a scratch database:
+
+- All 22 alert changes arrived, opened, updated, closed and explained. From MongoDB to the stream: median 1.2 s, at most 2.0 s.
+- Every alert's last event equals its final state in MongoDB.
+- MongoDB restarted in the middle: the same stream stayed open and the next change arrived.
+- In Chrome, on one page with no reload: a new alert came in as active without a reason, and the same alert came again later with its category and reason.
+
+With the recorded 8.6 s median from the watermark to MongoDB at 10x, a new alert reaches the browser in about 10 s. The target is 30 s (N2).
+
+**Decided**
+
+- A `window` event is sent when the window's top 10 is in, and once more if its distinct users come later.
+- The first poll after a start sends nothing: the page loads its data on every (re)connect.
+- A browser that stops reading is cut off after 1,000 waiting events. It reconnects and loads everything again.
+- An alert with missing fields no longer breaks `/alerts`: the repo and the start are also in the `_id`.

@@ -1,7 +1,11 @@
 from datetime import datetime
 from enum import StrEnum
+from typing import Self
 
 from pydantic import BaseModel, Field
+
+from app.core.documents import present
+from app.core.mongo import Document
 
 
 class AlertStatus(StrEnum):
@@ -27,7 +31,7 @@ class Alert(BaseModel):
 
     id: str = Field(alias="_id", description="The same for the whole episode: replace a row by this.")
     repo: str
-    status: AlertStatus | str
+    status: AlertStatus | str | None = None
     start: datetime = Field(description="Start of the first spiking window.")
     end: datetime | None = Field(default=None, description="End of the last spiking window, once closed.")
     durationMinutes: int | None = None
@@ -41,6 +45,12 @@ class Alert(BaseModel):
     category: str | None = None
     reason: str | None = Field(default=None, description="Written by an LLM: show it as plain text.")
     explainedAt: datetime | None = None
+
+    @classmethod
+    def from_document(cls, document: Document) -> Self:
+        """Any field but `_id` may be missing. The repo and the start are in the `_id` too."""
+        repo, _, start = document["_id"].rpartition("|")
+        return cls(**{"repo": repo, "start": start} | present(document))
 
 
 class AlertPage(BaseModel):
