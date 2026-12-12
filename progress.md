@@ -12,7 +12,7 @@ What is built in this repo, how it was checked, and what was decided. One entry 
 | STA-28 | `/alerts` with filters and ordering | Done |
 | STA-29 | Live stream `/stream/alerts` (SSE) with the poller | Done |
 | STA-30 | Web: shell, badge, Rising now, Alerts | Done |
-| STA-31 | `/repos/{owner}/{name}` | To do |
+| STA-31 | `/repos/{owner}/{name}` | Done |
 | STA-32 | `/insights` and `/eval` | To do |
 | STA-33 | Web: Repo detail, Insights, Accuracy | To do |
 | STA-34 | Search engine: embedding, band keys, ranking | To do |
@@ -171,3 +171,20 @@ With the recorded 8.6 s median from the watermark to MongoDB at 10x, a new alert
 **Decided**
 
 - The alerts table calls the baseline "Usual score". An alert without one says "No baseline", and one opened by the fixed rule says "Fixed threshold".
+
+### STA-31: `/repos/{owner}/{name}` (12 Dec)
+
+**Built**
+
+- `GET /repos/{owner}/{name}`: the `repos` document without `embedding` and `lshBands`, plus `searchable`, `baseline` (or null), `history` (oldest first) and `alerts` (newest first). 404 `repo_not_found`.
+- `app/search/vectors.py`: the one rule for a usable embedding (384 finite numbers, not all zero, with a `textSource`). Search uses it too.
+
+**Checked**
+
+- The ticket's four repo types on the recorded data: alerted (`openai/openai-agents-python`), gone from GitHub (`ahujasid/blender-mcp`), no README (`arizoide/bingoTII`), and a new repo with only its description. Also one that was never enriched.
+- All 189 alerted repos and 150 others against the collections: history, alerts, totals and README equal for all 339. Median 13 ms, slowest 105 ms.
+- The `_id` prefix query reads only the repo's own index entries: 286 for 285 rows.
+
+**Decided**
+
+- A repo with rows in `repo_windows` but no `repos` document yet is shown, not a 404. Q1 writes the two a moment apart, so a click from Rising now can land in between.
