@@ -1,0 +1,541 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T00:00:00Z",
+  "title": "Design System: StarStorm",
+  "extensions": {
+    "colorMeta": {
+      "enamel": {
+        "role": "neutral",
+        "displayName": "Midnight Enamel",
+        "canonical": "#0b1230",
+        "tonalRamp": [
+          "#0e173e",
+          "#182768",
+          "#213691",
+          "#2b46bb",
+          "#4460d4",
+          "#7a8ee1",
+          "#b4bfee",
+          "#eaedfa"
+        ]
+      },
+      "enamel-raised": {
+        "role": "neutral",
+        "displayName": "Raised Enamel",
+        "canonical": "#0f1840",
+        "tonalRamp": [
+          "#0f173e",
+          "#182767",
+          "#223691",
+          "#2c46ba",
+          "#455fd3",
+          "#7b8de0",
+          "#b5bfee",
+          "#eaedfa"
+        ]
+      },
+      "enamel-hover": {
+        "role": "neutral",
+        "displayName": "Hover Enamel",
+        "canonical": "#17225a",
+        "tonalRamp": [
+          "#10173d",
+          "#1a2666",
+          "#24368e",
+          "#2f45b7",
+          "#485fd0",
+          "#7d8dde",
+          "#b6bfec",
+          "#ebedfa"
+        ]
+      },
+      "enamel-deep": {
+        "role": "neutral",
+        "displayName": "Deep Enamel",
+        "canonical": "#070c22",
+        "tonalRamp": [
+          "#0d163f",
+          "#16256a",
+          "#1e3494",
+          "#2743be",
+          "#415dd8",
+          "#788ce3",
+          "#b3beef",
+          "#eaedfb"
+        ]
+      },
+      "porcelain": {
+        "role": "neutral",
+        "displayName": "Porcelain (Event line trunk)",
+        "canonical": "#f4f1ea",
+        "tonalRamp": [
+          "#322b1a",
+          "#54482c",
+          "#75643d",
+          "#97814f",
+          "#b09b68",
+          "#c7b894",
+          "#dfd7c3",
+          "#f6f4ee"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Faded Porcelain",
+        "canonical": "#b4bbd6",
+        "tonalRamp": [
+          "#1b2031",
+          "#2d3552",
+          "#3f4a73",
+          "#515f94",
+          "#6b78ae",
+          "#959fc5",
+          "#c4c9df",
+          "#eff0f6"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Dim Porcelain",
+        "canonical": "#8790b6",
+        "tonalRamp": [
+          "#1d2130",
+          "#30364f",
+          "#444c6f",
+          "#57628f",
+          "#707ba8",
+          "#9aa1c1",
+          "#c6cadc",
+          "#eff0f5"
+        ]
+      },
+      "scarlet": {
+        "role": "primary",
+        "displayName": "Signal Scarlet (Alert line, Q2)",
+        "canonical": "#e21d2d",
+        "tonalRamp": [
+          "#44090d",
+          "#710f16",
+          "#9e141f",
+          "#cb1a28",
+          "#e53442",
+          "#ec6e79",
+          "#f5aeb3",
+          "#fce8ea"
+        ]
+      },
+      "cobalt": {
+        "role": "primary",
+        "displayName": "Window Cobalt (Window line, Q1, stars and forks)",
+        "canonical": "#1e5bff",
+        "tonalRamp": [
+          "#00154c",
+          "#002380",
+          "#0030b2",
+          "#003ee6",
+          "#1a58ff",
+          "#5c88ff",
+          "#a3bcff",
+          "#e5ecff"
+        ]
+      },
+      "amber": {
+        "role": "primary",
+        "displayName": "Sketch Amber (probabilistic sketches, focus)",
+        "canonical": "#ffc20e",
+        "tonalRamp": [
+          "#4c3900",
+          "#805f00",
+          "#b28500",
+          "#e6ab00",
+          "#ffc51a",
+          "#ffd65c",
+          "#ffe8a3",
+          "#fff9e5"
+        ]
+      },
+      "green": {
+        "role": "primary",
+        "displayName": "Enrich Green (enrichment and search)",
+        "canonical": "#22b14c",
+        "tonalRamp": [
+          "#0c401c",
+          "#156b2e",
+          "#1d9640",
+          "#25c153",
+          "#3eda6c",
+          "#76e597",
+          "#b2f0c4",
+          "#eafbef"
+        ]
+      },
+      "scarlet-ink": {
+        "role": "primary",
+        "displayName": "Scarlet Ink (text)",
+        "canonical": "#ff6b70",
+        "tonalRamp": [
+          "#4c0003",
+          "#800004",
+          "#b20006",
+          "#e60008",
+          "#ff1a21",
+          "#ff5c61",
+          "#ffa3a6",
+          "#ffe5e6"
+        ]
+      },
+      "cobalt-ink": {
+        "role": "primary",
+        "displayName": "Cobalt Ink (text)",
+        "canonical": "#7fa2ff",
+        "tonalRamp": [
+          "#00154c",
+          "#002380",
+          "#0031b2",
+          "#003fe6",
+          "#1a58ff",
+          "#5c88ff",
+          "#a3bcff",
+          "#e5ecff"
+        ]
+      },
+      "amber-ink": {
+        "role": "primary",
+        "displayName": "Amber Ink (text)",
+        "canonical": "#ffd35a",
+        "tonalRamp": [
+          "#4c3800",
+          "#805d00",
+          "#b28300",
+          "#e6a800",
+          "#ffc21a",
+          "#ffd35c",
+          "#ffe7a3",
+          "#fff8e5"
+        ]
+      },
+      "green-ink": {
+        "role": "primary",
+        "displayName": "Green Ink (text)",
+        "canonical": "#57d980",
+        "tonalRamp": [
+          "#0e3e1d",
+          "#186831",
+          "#219244",
+          "#2abb58",
+          "#44d572",
+          "#7ae19a",
+          "#b4eec6",
+          "#eafaef"
+        ]
+      },
+      "hair": {
+        "role": "neutral",
+        "displayName": "Hairline 13%",
+        "canonical": "rgb(244 241 234 / 0.13)"
+      },
+      "hair-2": {
+        "role": "neutral",
+        "displayName": "Hairline 30% (frames)",
+        "canonical": "rgb(244 241 234 / 0.3)"
+      },
+      "hair-3": {
+        "role": "neutral",
+        "displayName": "Hairline 62% (strong control borders)",
+        "canonical": "rgb(244 241 234 / 0.62)"
+      },
+      "day-ground": {
+        "role": "neutral",
+        "displayName": "Day ground (data-theme=light)",
+        "canonical": "#f3f0e8"
+      },
+      "day-raised": {
+        "role": "neutral",
+        "displayName": "Day raised (data-theme=light)",
+        "canonical": "#ffffff"
+      },
+      "day-hover": {
+        "role": "neutral",
+        "displayName": "Day hover (data-theme=light)",
+        "canonical": "#e7e3d7"
+      },
+      "day-deep": {
+        "role": "neutral",
+        "displayName": "Day deep (data-theme=light)",
+        "canonical": "#e9e5da"
+      },
+      "day-ink-2": {
+        "role": "neutral",
+        "displayName": "Day secondary ink (data-theme=light)",
+        "canonical": "#39426a"
+      },
+      "day-ink-3": {
+        "role": "neutral",
+        "displayName": "Day tertiary ink (data-theme=light)",
+        "canonical": "#5a628a"
+      },
+      "day-amber": {
+        "role": "neutral",
+        "displayName": "Day amber (data-theme=light)",
+        "canonical": "#f0b000"
+      },
+      "day-scarlet-ink": {
+        "role": "neutral",
+        "displayName": "Day scarlet ink (data-theme=light)",
+        "canonical": "#c0141f"
+      },
+      "day-cobalt-ink": {
+        "role": "neutral",
+        "displayName": "Day cobalt ink (data-theme=light)",
+        "canonical": "#1747d6"
+      },
+      "day-amber-ink": {
+        "role": "neutral",
+        "displayName": "Day amber ink (data-theme=light)",
+        "canonical": "#8a5a00"
+      },
+      "day-green-ink": {
+        "role": "neutral",
+        "displayName": "Day green ink (data-theme=light)",
+        "canonical": "#137a35"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles, uppercase, led by the line roundel."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Board and chart titles, led by a line bullet."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Rail station names, line names, buttons."
+      },
+      "numeral": {
+        "displayName": "Numerals",
+        "purpose": "Live figures in tabular figures, 1.5rem to 2.75rem."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading text in Barlow."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Column heads, figure labels, legends; uppercase ink-3."
+      }
+    },
+    "shadows": [
+      {
+        "name": "floating-card",
+        "value": "0 18px 40px -12px rgb(0 0 0 / 0.55)",
+        "purpose": "Station card over the network map."
+      },
+      {
+        "name": "sign",
+        "value": "0 16px 40px -18px rgb(0 0 0 / 0.6)",
+        "purpose": "Repo station sign."
+      },
+      {
+        "name": "tooltip",
+        "value": "0 12px 28px -10px rgb(0 0 0 / 0.55)",
+        "purpose": "Chart tooltips."
+      },
+      {
+        "name": "toast",
+        "value": "0 16px 40px -14px rgb(0 0 0 / 0.7)",
+        "purpose": "Live alert toasts."
+      },
+      {
+        "name": "announcement",
+        "value": "0 24px 60px -18px rgb(0 0 0 / 0.75)",
+        "purpose": "Guided tour bar."
+      },
+      {
+        "name": "dialog",
+        "value": "0 30px 80px -20px rgb(0 0 0 / 0.7)",
+        "purpose": "Command palette."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Every transition and entrance."
+      },
+      {
+        "name": "state",
+        "value": "160ms",
+        "purpose": "Hover and press on buttons, rows, fields."
+      },
+      {
+        "name": "flap",
+        "value": "520ms, staggered 45ms per row",
+        "purpose": "Departures board rows when a new window lands."
+      },
+      {
+        "name": "rise",
+        "value": "220-300ms",
+        "purpose": "Station card, palette and tour entrance."
+      },
+      {
+        "name": "trains",
+        "value": "150 SVG units per second, spawned at the measured rate",
+        "purpose": "Events moving along topic lines on the network map; off under reduced motion."
+      },
+      {
+        "name": "route-draw",
+        "value": "canvas draw-in",
+        "purpose": "Search routes drawn from 'you are here' on the meaning map; off under reduced motion."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation and transition 1ms",
+        "purpose": "Global prefers-reduced-motion rule at the end of styles.css."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "single-column",
+        "value": "1180px"
+      },
+      {
+        "name": "mobile-strip-rail",
+        "value": "900px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Hairline condensed button; fills with hover enamel.",
+      "html": "<button class=\"ds-button\">The full board</button>",
+      "css": ".ds-button{display:inline-flex;align-items:center;gap:.6rem;padding:.6rem 1.1rem;border:1px solid var(--hair-3,rgb(244 241 234/.62));border-radius:8px;background:transparent;color:var(--ink,#f4f1ea);font:600 1rem/1.1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:background-color 160ms cubic-bezier(.16,1,.3,1),transform 160ms cubic-bezier(.16,1,.3,1)}.ds-button:hover{background:var(--hover,#17225a)}.ds-button:active{transform:translateY(1px)}.ds-button:focus-visible{outline:2px solid var(--amber,#ffc20e);outline-offset:2px}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Scarlet primary action.",
+      "html": "<button class=\"ds-button-primary\">Open alert</button>",
+      "css": ".ds-button-primary{padding:.6rem 1.1rem;border:1px solid var(--scarlet,#e21d2d);border-radius:8px;background:var(--scarlet,#e21d2d);color:#fff;font:600 1rem/1.1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:background-color 160ms}.ds-button-primary:hover{background:#c91323}.ds-button-primary:focus-visible{outline:2px solid var(--amber,#ffc20e);outline-offset:2px}"
+    },
+    {
+      "name": "Journey planner",
+      "kind": "input",
+      "refersTo": "planner-input",
+      "description": "Search field on the Enrich line: green focus, green button.",
+      "html": "<form class=\"ds-planner\"><input placeholder=\"Where to? e.g. vector database in Rust\"><button type=\"button\">Search</button></form>",
+      "css": ".ds-planner{display:flex;gap:.75rem}.ds-planner input{flex:1;min-width:0;padding:.9rem 1.1rem;border:1px solid var(--hair-3,rgb(244 241 234/.62));border-radius:10px;background:transparent;color:var(--ink,#f4f1ea);font:500 1.375rem/1.2 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.03em}.ds-planner input:focus{outline:none;border-color:var(--green,#22b14c);box-shadow:0 0 0 3px rgb(34 177 76/.3)}.ds-planner button{padding:.6rem 1.5rem;border:0;border-radius:8px;background:var(--green,#22b14c);color:var(--enamel,#0b1230);font:600 1rem/1.1 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}.ds-planner button:hover{background:#2cc75a}"
+    },
+    {
+      "name": "Chips",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Pill labels: neutral, line-filled (amber sketch), warning.",
+      "html": "<span class=\"ds-chip\">4 alerts</span> <span class=\"ds-chip ds-chip-amber\">CMS top-K</span> <span class=\"ds-chip ds-chip-warn\">Star farm</span>",
+      "css": ".ds-chip{display:inline-flex;padding:.2rem .6rem;border-radius:999px;border:1px solid var(--hair-2,rgb(244 241 234/.3));font:600 .75rem/1.3 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2,#b4bbd6)}.ds-chip-amber{background:var(--amber,#ffc20e);border-color:var(--amber,#ffc20e);color:var(--enamel,#0b1230)}.ds-chip-warn{border-color:var(--amber,#ffc20e);color:var(--amber-ink,#ffd35a)}"
+    },
+    {
+      "name": "Board",
+      "kind": "card",
+      "refersTo": "board",
+      "description": "Hairline frame holding one thing, titled by a line bullet.",
+      "html": "<section class=\"ds-board\"><h2><i class=\"ds-bullet\"></i>Service alerts</h2><p>Spiking since 14:45 UTC, peak 22</p></section>",
+      "css": ".ds-board{border:1px solid var(--hair-2,rgb(244 241 234/.3));border-radius:12px;padding:1.25rem 1.5rem 1.5rem;color:var(--ink,#f4f1ea);font:400 1rem/1.55 Barlow,sans-serif}.ds-board h2{display:flex;align-items:center;gap:.6rem;margin:0 0 1rem;font:600 1.25rem/1.1 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase}.ds-bullet{display:inline-block;width:22px;height:5px;border-radius:3px;background:var(--scarlet,#e21d2d)}.ds-board p{margin:0;color:var(--ink-2,#b4bbd6)}"
+    },
+    {
+      "name": "Rail station",
+      "kind": "nav",
+      "refersTo": "rail",
+      "description": "A page as a station on its line: tick, ring for the current page, live count.",
+      "html": "<nav class=\"ds-rail\"><a class=\"ds-st\" style=\"--c:#1e5bff\"><i></i><span>Rising now<small>Q1, top 10 every 5 min</small></span><b>177</b></a><a class=\"ds-st ds-cur\" style=\"--c:#e21d2d\" aria-current=\"page\"><i></i><span>Alerts<small>Q2, spikes over baseline</small></span><b class=\"hot\">5</b></a></nav>",
+      "css": ".ds-rail{background:var(--deep,#070c22);padding:1rem;width:264px}.ds-st{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:.5rem;padding:.7rem .5rem .7rem 0;border-radius:6px;color:var(--ink-2,#b4bbd6);text-decoration:none;cursor:pointer;transition:background-color 180ms}.ds-st:hover{background:var(--hover,#17225a)}.ds-st i{position:relative;height:34px}.ds-st i::before{content:'';position:absolute;left:12px;top:0;bottom:0;width:4px;background:var(--c);border-radius:2px}.ds-st i::after{content:'';position:absolute;left:7px;top:10px;width:14px;height:14px;border-radius:50%;background:#f4f1ea;border:3px solid var(--deep,#070c22);box-sizing:border-box}.ds-cur i::after{left:2px;top:5px;width:24px;height:24px;background:var(--deep,#070c22);border:4px solid #f4f1ea}.ds-st span{font:600 1.0625rem/1.1 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase}.ds-cur span{color:#f4f1ea}.ds-st small{display:block;font:500 .8125rem/1.3 Barlow,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink-3,#8790b6)}.ds-st b{font:600 .875rem/1 'Barlow Condensed',sans-serif;padding:.25rem .5rem;border-radius:999px;border:1px solid var(--hair-2,rgb(244 241 234/.3))}.ds-st b.hot{background:#e21d2d;border-color:#e21d2d;color:#fff}"
+    },
+    {
+      "name": "Roundel",
+      "kind": "custom",
+      "refersTo": "roundel",
+      "description": "Ring with the line passing through it; leads page titles.",
+      "html": "<h1 class=\"ds-title\"><svg width=\"40\" height=\"40\" viewBox=\"0 0 40 40\"><line x1=\"0\" y1=\"20\" x2=\"40\" y2=\"20\" stroke=\"#1e5bff\" stroke-width=\"7\"/><circle cx=\"20\" cy=\"20\" r=\"11\" fill=\"#0b1230\" stroke=\"#f4f1ea\" stroke-width=\"5\"/></svg>Rising now</h1>",
+      "css": ".ds-title{display:flex;align-items:center;gap:1rem;margin:0;font:700 3rem/1.05 'Barlow Condensed',sans-serif;letter-spacing:.01em;text-transform:uppercase;color:var(--ink,#f4f1ea)}"
+    },
+    {
+      "name": "Station sign",
+      "kind": "card",
+      "refersTo": "station-sign",
+      "description": "Porcelain sign opening a repo page, line strip along its foot.",
+      "html": "<header class=\"ds-sign\"><h1><span>microsoft/</span>typescript-go</h1><p>Staging repo for the native port of TypeScript</p><div class=\"ds-sign-lines\"><i style=\"background:#1e5bff\"></i><i style=\"background:#e21d2d\"></i><i style=\"background:#22b14c\"></i><i style=\"background:repeating-linear-gradient(90deg,#0b1230 0 5px,transparent 5px 8px)\"></i></div></header>",
+      "css": ".ds-sign{border-radius:12px;background:#f4f1ea;color:#0b1230;padding:1.5rem 1.75rem 1.25rem;overflow:hidden;box-shadow:0 16px 40px -18px rgb(0 0 0/.6)}.ds-sign h1{margin:0;font:700 2.75rem/1.05 'Barlow Condensed',sans-serif}.ds-sign h1 span{font-weight:500;opacity:.62}.ds-sign p{margin:.6rem 0 0;font:400 1.0625rem/1.55 Barlow,sans-serif;opacity:.82}.ds-sign-lines{display:flex;height:10px;margin:1.25rem -1.75rem -1.25rem}.ds-sign-lines i{flex:1}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Midnight Transit Diagram",
+    "overview": "**Creative North Star: \"Midnight Transit Diagram\"**\n\nStarStorm draws its own data pipeline as a city transit network on midnight-blue enamel. Each Kafka topic is a coloured line, each Spark job or service is a station, MongoDB is the central interchange, and every page of the web app is a station you can ride to. The left rail is a vertical line diagram of the pages, the Network page is an octilinear transit map of the pipeline with trains moving at the measured event rate, the Rising now page is a departures board, a repository's page opens with a porcelain station sign, and search answers are routed as lines from \"you are here\" on a map of meaning.\n\nThe surface is dense but calm: porcelain hairline frames on a dark enamel ground, condensed uppercase signage for names and numbers, and colour reserved for meaning. Nothing is decorated for its own sake; if a mark has colour, the colour tells you which part of the pipeline produced it. A day service theme (porcelain ground, enamel ink) exists for projectors in lit rooms and keeps every meaning.\n\nThe system was built to refuse the dark card-grid observability dashboard: no KPI tiles over chart cards. Frames hold one thing each and are drawn as hairlines, not filled cards.",
+    "keyCharacteristics": [
+      "Midnight enamel ground, porcelain ink, four line inks plus a dashed porcelain batch line.",
+      "One ink, one meaning, on every page, chart, chip and map.",
+      "Lines bend only at 45 and 90 degrees; stations are porcelain ticks, interchanges are rings.",
+      "Barlow Condensed uppercase for every sign and numeral; Barlow for reading text.",
+      "Hairline frames, flat surfaces; shadows only on things that float above the page.",
+      "Motion is the trains, the departure-board flaps and the route draw-in, and all of it stops under reduced motion."
+    ],
+    "rules": [
+      {
+        "name": "The One Ink, One Meaning Rule",
+        "body": "Scarlet is alerts (Q2), cobalt is windows (Q1) and stars and forks, amber is probabilistic sketches, green is enrichment and search, porcelain is the github-events trunk and neutral steps, and dashed porcelain is the Spark SQL batch line. A new chart or chip takes the ink of the line that produced its data, or porcelain if none did. Source: `LINES` and `EVENT_COLORS` in `web/src/lib/lines.ts`; the `.c-scarlet`, `.c-cobalt`, `.c-amber`, `.c-green`, `.c-trunk`, `.c-batch` classes in `styles.css` set `--c` (line ink) and `--ci` (text ink) for any component.",
+        "section": "colors"
+      },
+      {
+        "name": "The Text-Ink Rule",
+        "body": "Saturated line inks fill strokes, bars and chips; text in a line's colour always uses its `-ink` partner, which is tuned per theme for contrast.",
+        "section": "colors"
+      },
+      {
+        "name": "The Signs Are Condensed Rule",
+        "body": "Every name, label, button and number is Barlow Condensed; every sentence is Barlow. Charts follow it too: Recharts tick text is set to the display face in `styles.css`, and axis colours come from `web/src/lib/chartStyle.ts`.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Figures Rule",
+        "body": "Every number that can change sits in tabular figures so live counts do not jitter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Frame Rule",
+        "body": "Boards, panels, charts, the network and the meaning map are 1px hair-2 frames with no fill and no shadow. A shadow means \"this is above the page\".",
+        "section": "elevation"
+      },
+      {
+        "name": "The Octilinear Rule",
+        "body": "Lines bend only at 45 and 90 degrees: on the network map (`SEGMENTS` in `web/src/components/NetworkMap.tsx`, built from H, V and 45-degree L moves) and on the meaning map, where each search result is routed horizontal or vertical first, then at 45 degrees (`web/src/components/MeaningMap.tsx`).",
+        "section": "shapes"
+      },
+      {
+        "name": "The Halo Rule",
+        "body": "Any label on a map gets a halo in the ground colour, so it stays readable where a line passes behind it: SVG labels use `paint-order: stroke` with a 5px ground-coloured stroke (`.net-label`, `.net-sub`, `.net-count`), and the canvas meaning map draws `haloText` with the ground colour.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do give every new mark the ink of the line whose data it shows, through the `.c-*` classes or `LINES` in `lines.ts`; use porcelain when no line owns it.",
+      "Do bend every drawn line at 45 or 90 degrees only.",
+      "Do put a ground-coloured halo behind every label drawn on a map.",
+      "Do set signs and numerals in Barlow Condensed (uppercase, tracked, tabular figures) and text in Barlow.",
+      "Do frame content in 1px hairline boards with 12px corners, and keep shadows for floating elements.",
+      "Do check `prefers-reduced-motion`: trains (`NetworkMap.tsx`) and the route draw-in (`MeaningMap.tsx`) do not start, and the global rule at the end of `styles.css` cuts the departure flaps and every other animation and transition to 1ms.",
+      "Do keep both themes: every colour comes from a variable that the day service overrides."
+    ],
+    "donts": [
+      "Don't reuse a line ink for a second meaning, or for decoration.",
+      "Don't put an eyebrow or kicker line above a heading; a heading is led only by its roundel or bullet.",
+      "Don't use gradient text.",
+      "Don't use side-stripe borders as accents on rows, cards or alerts.",
+      "Don't build KPI tiles over chart cards; this is a transit network, not an observability dashboard.",
+      "Don't fill boards with a card colour or give them shadows."
+    ]
+  }
+}

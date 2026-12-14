@@ -18,6 +18,9 @@ from app.core.settings import Settings
 
 Document = dict[str, Any]
 
+# Aggregation stages that write to a collection. ReadOnlyCollection.aggregate refuses them.
+WRITING_STAGES = frozenset({"$out", "$merge"})
+
 
 def create_client(settings: Settings) -> MongoClient:
     """One client for the whole process. It connects in the background, so MongoDB may be down at startup.
@@ -58,6 +61,19 @@ class ReadOnlyCollection:
 
     def count_documents(self, query: Mapping[str, Any]) -> int:
         return self._collection.count_documents(query)
+
+    def estimated_document_count(self) -> int:
+        """From the collection's metadata: instant, and exact on a standalone server after a clean write."""
+        return self._collection.estimated_document_count()
+
+    def aggregate(self, pipeline: list[Mapping[str, Any]]) -> list[Document]:
+        """A read-only aggregation. A stage that writes ($out, $merge) is refused before MongoDB sees it."""
+        for stage in pipeline:
+            if WRITING_STAGES & set(stage):
+                raise ValueError(
+                    f"A read-only aggregation can't use {', '.join(WRITING_STAGES & set(stage))}"
+                )
+        return list(self._collection.aggregate(list(pipeline)))
 
 
 class ReadOnlyDatabase:

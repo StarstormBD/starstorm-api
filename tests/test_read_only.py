@@ -38,5 +38,23 @@ def test_only_the_ping_runs_a_database_command() -> None:
 
 def test_repositories_are_given_read_operations_only() -> None:
     public = {name for name in dir(ReadOnlyCollection) if not name.startswith("_")}
-    assert public == {"find", "find_one", "find_raw", "count_documents"}
+    assert public == {
+        "find",
+        "find_one",
+        "find_raw",
+        "count_documents",
+        "estimated_document_count",
+        "aggregate",
+    }
     assert {name for name in dir(ReadOnlyDatabase) if not name.startswith("_")} == {"ping"}
+
+
+@pytest.mark.parametrize("stage", ["$out", "$merge"])
+def test_an_aggregation_that_writes_is_refused(stage: str) -> None:
+    class NeverCalled:
+        def aggregate(self, _pipeline):  # pragma: no cover - must not be reached
+            raise AssertionError("the pipeline reached MongoDB")
+
+    collection = ReadOnlyCollection(NeverCalled())  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="read-only"):
+        collection.aggregate([{"$match": {}}, {stage: "somewhere"}])

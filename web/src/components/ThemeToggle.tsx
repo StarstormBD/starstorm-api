@@ -1,20 +1,11 @@
 import { Moon, Sun } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-const isDark = () =>
-  (document.documentElement.dataset.theme ??
-    (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+// Night service (midnight enamel) unless day service was chosen: the app is shown on projectors.
+const isDark = () => document.documentElement.dataset.theme !== "light";
 
 export function ThemeToggle() {
   const [dark, setDark] = useState(isDark);
-
-  // Follow the system when its theme changes while the page is open.
-  useEffect(() => {
-    const system = matchMedia("(prefers-color-scheme: dark)");
-    const update = () => setDark(isDark());
-    system.addEventListener("change", update);
-    return () => system.removeEventListener("change", update);
-  }, []);
 
   const toggle = () => {
     const theme = dark ? "light" : "dark";
@@ -24,7 +15,13 @@ export function ThemeToggle() {
   };
 
   return (
-    <button type="button" className="icon-button" onClick={toggle} aria-label={`Use the ${dark ? "light" : "dark"} theme`}>
+    <button
+      type="button"
+      className="icon-button"
+      onClick={toggle}
+      aria-label={dark ? "Use day service: the light theme" : "Use night service: the dark theme"}
+      title={dark ? "Day service" : "Night service"}
+    >
       {dark ? <Sun size={18} aria-hidden /> : <Moon size={18} aria-hidden />}
     </button>
   );

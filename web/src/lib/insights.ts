@@ -2,7 +2,7 @@
 
 import type { PeakHour, TrendDuration } from "../api/types";
 
-const EVENT_NAMES: Record<string, string> = {
+export const EVENT_NAMES: Record<string, string> = {
   PushEvent: "Pushes",
   CreateEvent: "New repos and branches",
   PullRequestEvent: "Pull requests",

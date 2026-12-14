@@ -4,16 +4,21 @@ StarStorm answers one question: **which GitHub repositories are gaining attentio
 
 This repo is the part you look at. The [pipeline](https://github.com/StarstormBD/starstorm-pipeline) reads every public GitHub event through Kafka and Spark and writes its results to MongoDB. The API here reads them, and the web app shows them, live.
 
-![Rising now: the top 10 repositories of the latest 5 minutes, and the people active on GitHub during the day](docs/screenshots/rising-now.png)
+![The network: the pipeline drawn as a transit map, with live figures at every station](docs/screenshots/network.png)
+
+The app is drawn as a transit network. Each Kafka topic is a line with its own colour, used on every page: white for `github-events`, blue for `repo-windows` (Q1), red for `trend-alerts` (Q2), green for `repos-to-enrich` (the enricher and search), amber for the probabilistic structures, and dashed for the Spark SQL batch jobs.
 
 | Page | What it shows |
 |---|---|
-| **Rising now** | The 10 repositories gaining the most attention in the latest 5 minutes, and how many people are active |
-| **Alerts** | Repositories spiking far above their own usual level, as it happens, with the reason and a warning for suspicious stars |
+| **Network** | The whole pipeline as a live map: every stage with what it has done so far, trains running at the measured rate, the watermark lag, the latest arrivals, alerts and event mix |
+| **Rising now** | A departures board of the 10 repositories gaining the most attention in the latest 5 minutes, checked against the exact top 10; how many people are active (HyperLogLog++ against the exact count); the day's busiest repositories, window by window |
+| **Alerts** | Repositories spiking far above their own usual level, as it happens, on a 24-hour timeline and as a list, with the reason and a warning for suspicious stars |
 | **Repo detail** | What a repository is, why it is trending, its attention over the day, its alerts, its README and similar repositories |
-| **Insights** | One day as a whole: peak hours, how long trends last, what kind of project trends, and GitHub Trending against our alerts |
-| **Accuracy** | Every probabilistic structure against the exact answer: error, memory and time |
-| **Search** | Repositories by meaning: describe a project in your own words |
+| **Insights** | GitHub's event mix window by window, live; then the day as a whole: peak hours, how long trends last, what kind of project trends, and GitHub Trending against our alerts |
+| **Accuracy** | Every sketch against the exact answer: live, in every window the stream writes, and in batch runs that trade memory for error |
+| **Search** | Repositories by meaning, on a map of every searchable repository: the query lands as "You are here", the LSH candidates light up, and lines run to the 10 closest |
+
+Also on every page: **Where to?** (Ctrl+K or /) jumps to a page or a repository, the **tour** (the play button) walks through the pipeline for a presentation with the arrow keys, new alerts pop up as they open, and the sun button switches between night and day colours.
 
 Every page shows where the data comes from and the GitHub time reached. Nothing in the app can change the pipeline: the API only reads.
 
@@ -105,7 +110,8 @@ MongoDB ──► app/repositories ──► app/services ──► app/api ─�
 ```
 
 - **`app/`**: Python 3.11, FastAPI. `core/mongo.py` hands out read operations only, and a test checks that nothing writes.
-- **`app/search/`**: embeds the query with the enricher's own model, finds candidates through the stored LSH band keys, and ranks them exactly.
+- **`app/search/`**: embeds the query with the enricher's own model, finds candidates through the stored LSH band keys, and ranks them exactly. `galaxy.py` places the embedded repos on the map of meaning (PCA to two dimensions, districts by k-means), rebuilt in the background every 90 s.
+- **`app/api/network.py`**: `/pipeline`, `/timeline`, `/leaderboard` and `/lookup`, summaries for the network map and the command palette, read with counts and read-only aggregations (`$out` and `$merge` are refused).
 - **`web/`**: React, TypeScript, Vite, Recharts. `src/live/LiveProvider.tsx` is the one live connection.
 - **`scripts/`**: the smoke test and the search comparison.
 

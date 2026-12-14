@@ -7,10 +7,17 @@ import type {
   AlertPage,
   DayInsights,
   Evaluation,
+  Health,
   InsightDays,
+  Leader,
+  LookupHit,
+  MeaningMap,
+  MeaningRoute,
+  PipelineStats,
   Repo,
   SearchResults,
   Status,
+  TimelinePoint,
   Top,
   WindowSeries,
 } from "./types";
@@ -97,4 +104,59 @@ export const useSimilar = (repo: string, searchable: boolean) =>
     queryFn: ({ signal }) => getJson<SearchResults>(`${repoPath(repo)}/similar`, {}, signal),
     enabled: searchable,
     staleTime: A_MINUTE,
+  });
+
+// ---- The Network page and the new views. Polled: they count whole collections, cached by the API for a few
+// seconds, so a few pages open at once cost MongoDB one scan.
+
+export const usePipeline = () =>
+  useQuery({
+    queryKey: ["pipeline"],
+    queryFn: ({ signal }) => getJson<PipelineStats>("/pipeline", {}, signal),
+    refetchInterval: 4_000,
+  });
+
+export const useTimeline = () =>
+  useQuery({
+    queryKey: [...keys.windows, "timeline"],
+    queryFn: ({ signal }) => getJson<{ items: TimelinePoint[] }>("/timeline", {}, signal),
+  });
+
+export const useLeaderboard = (limit = 25) =>
+  useQuery({
+    queryKey: [...keys.windows, "leaderboard", limit],
+    queryFn: ({ signal }) => getJson<{ items: Leader[] }>("/leaderboard", { limit }, signal),
+  });
+
+export const useLookup = (text: string) =>
+  useQuery({
+    queryKey: ["lookup", text],
+    queryFn: ({ signal }) => getJson<{ items: LookupHit[] }>("/lookup", { q: text }, signal),
+    enabled: text.trim().length >= 2,
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
+  });
+
+export const useMeaningMap = () =>
+  useQuery({
+    queryKey: ["meaning-map"],
+    queryFn: ({ signal }) => getJson<MeaningMap>("/meaning-map", {}, signal),
+    staleTime: 60_000,
+    refetchInterval: 120_000,
+  });
+
+export const useMeaningRoute = (query: string) =>
+  useQuery({
+    queryKey: ["meaning-route", query],
+    queryFn: ({ signal }) => getJson<MeaningRoute>("/meaning-map/route", { q: query }, signal),
+    enabled: query !== "",
+    staleTime: A_MINUTE,
+  });
+
+export const useHealth = () =>
+  useQuery({
+    queryKey: ["health"],
+    queryFn: ({ signal }) => getJson<Health>("/health", {}, signal),
+    refetchInterval: 10_000,
+    retry: false,
   });

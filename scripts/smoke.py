@@ -119,6 +119,39 @@ def run(api: str, web: str | None) -> int:
     def evaluation() -> str:
         return ", ".join(f"{item['structure']} {len(item['runs'])}" for item in get("/eval")["items"])
 
+    def pipeline() -> str:
+        answer = get("/pipeline")
+        repos, alerts = answer["repos"], answer["alerts"]
+        return f"{answer['events']} events, {repos['embedded']} embedded, {alerts['active']} active"
+
+    def timeline() -> str:
+        items = get("/timeline")["items"]
+        errors = [abs(item["hllError"]) for item in items if item.get("hllError") is not None]
+        mean = f", mean HLL error {sum(errors) / len(errors):.2%}" if errors else ""
+        return f"{len(items)} windows{mean}"
+
+    def leaderboard() -> str:
+        items = get("/leaderboard")["items"]
+        return f"{items[0]['repo']} first of {len(items)}" if items else "no repos yet"
+
+    def lookup() -> str:
+        return f"{len(get('/lookup', '/lookup?q=py')['items'])} names for 'py'"
+
+    def meaning_map() -> str:
+        answer = get("/meaning-map")
+        return (
+            f"{len(answer['points'])} repos placed, {len(answer['districts'])} districts"
+            if answer["ready"]
+            else "not ready"
+        )
+
+    def meaning_route() -> str:
+        path = f"/meaning-map/route?q={quote('vector database in rust')}"
+        if not known["search"]:
+            return get("/meaning-map/route", path, 503)["error"]["code"]
+        answer = get("/meaning-map/route", path)
+        return f"{answer['candidates']} candidates, {len(answer['results'])} routed"
+
     smoke.check("GET /health", health)
     smoke.check("GET /status", status)
     smoke.check("GET /top", top)
@@ -132,6 +165,12 @@ def run(api: str, web: str | None) -> int:
     smoke.check("GET /insights/days", lambda: f"{len(get('/insights/days')['items'])} days")
     smoke.check("GET /insights", insights)
     smoke.check("GET /eval", evaluation)
+    smoke.check("GET /pipeline", pipeline)
+    smoke.check("GET /timeline", timeline)
+    smoke.check("GET /leaderboard", leaderboard)
+    smoke.check("GET /lookup", lookup)
+    smoke.check("GET /meaning-map", meaning_map)
+    smoke.check("GET /meaning-map/route", meaning_route)
 
     def nothing_left_out() -> str:
         """So that a new endpoint can't be forgotten here."""
@@ -142,7 +181,7 @@ def run(api: str, web: str | None) -> int:
     smoke.check("every endpoint", nothing_left_out)
 
     if web is not None:
-        for page in ("/", "/alerts", "/insights", "/accuracy", "/search", "/repos/a/b"):
+        for page in ("/", "/rising", "/alerts", "/insights", "/accuracy", "/search", "/repos/a/b"):
 
             def open_page(page: str = page) -> str:
                 with urlopen(web + page, timeout=TIMEOUT) as response:

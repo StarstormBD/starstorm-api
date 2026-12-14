@@ -1,9 +1,10 @@
 import { useSearchParams } from "react-router";
-import { useInsightDays, useInsights } from "../api/queries";
+import { useInsightDays, useInsights, useTimeline } from "../api/queries";
 import type { CategoryCount, DayInsights, TrendingLead } from "../api/types";
 import { BarList } from "../components/BarList";
 import { ChartFigure } from "../components/ChartFigure";
 import { DurationsChart } from "../components/DurationsChart";
+import { EventMixChart } from "../components/EventMixChart";
 import { PageHeader } from "../components/PageHeader";
 import { PeakHoursMap } from "../components/PeakHoursMap";
 import { QueryView, Skeleton, WaitingForData } from "../components/QueryView";
@@ -16,13 +17,16 @@ export function InsightsPage() {
   const days = useInsightDays().data?.items ?? [];
   const day = params.get("day") ?? undefined;
   const insights = useInsights(day);
+  const timeline = useTimeline().data?.items ?? [];
 
   return (
     <>
-      <PageHeader title="Insights">
-        What one whole day of GitHub looks like, worked out once the day is over
-        {insights.data?.day && days.length < 2 && `: ${formatDate(insights.data.day)}`}.
+      <PageHeader title="Insights" line="batch">
+        What one whole day of GitHub looks like, worked out by Spark SQL once the day is over
+        {insights.data?.day && days.length < 2 && `: ${formatDate(insights.data.day)}`}. The first chart comes straight
+        from the stream, so it is there while the day is still running.
       </PageHeader>
+      <EventMixChart timeline={timeline} />
       {days.length > 1 && (
         <form className="filters" onSubmit={(event) => event.preventDefault()}>
           <label className="select">

@@ -5,7 +5,14 @@ import { formatBytes, formatDecimal, formatMs, formatPercent } from "../lib/form
 import { memoryTicks, type Series, type Structure } from "../lib/structures";
 import { ChartTooltip } from "./ChartFigure";
 
-const COLORS = ["var(--series-1)", "var(--series-2)", "var(--series-3)", "var(--series-4)", "var(--series-5)"];
+// The sketches' amber first, then the trunk's white in steps: the Accuracy page uses no other line's ink.
+const COLORS = [
+  "var(--amber)",
+  "var(--trunk)",
+  "color-mix(in srgb, var(--amber) 55%, var(--ground))",
+  "color-mix(in srgb, var(--trunk) 50%, var(--ground))",
+  "color-mix(in srgb, var(--amber) 30%, var(--ground))",
+];
 
 interface Point {
   memory: number;
