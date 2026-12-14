@@ -20,6 +20,7 @@ What is built in this repo, how it was checked, and what was decided. One entry 
 | STA-36 | Search parity with the Scala `SearchMain` | Done |
 | STA-37 | Web: Search page and similar repos | Done |
 | STA-38 | Docker compose, smoke script, README, full check | Done |
+| STA-39 | Redesign of the web app as a transit network, with new read-only endpoints | Done, not merged |
 
 ## The data everything is checked against
 
@@ -337,6 +338,30 @@ The steps include one warm-up search of 989 ms, which the first row leaves out. 
 **Not done**
 
 - The full 10x replay with the app open. Omar had already run it (STA-23) and asked to use its results, so its database and `stress-test.md` stand in for it. The API next to the running pipeline hasn't been measured.
+
+### STA-39: the redesign (14 Dec)
+
+**Built**
+
+- A new look for every page: the pipeline as a transit network. Each Kafka topic is a line with its own colour on every page; Barlow and Barlow Condensed; night colours by default, day colours with the sun button. No feature was removed.
+- **Network** (new home page): the pipeline as a map, with live figures at each station, trains at the measured rate, a card per station, line status, arrivals, service alerts and the event mix. Rising now moved to `/rising`.
+- **Rising now**: a departures board, checked against the exact top 10; people active with the HLL error; the day's busiest repositories with a pattern of all 288 windows.
+- **Alerts**: a 24-hour timeline of every alert above the list.
+- **Search**: the map of meaning. The query lands as "You are here", the candidates that share a band key light up, and lines run to the top 10. A funnel shows embedded → candidates → best similarity, with the query's 16 band keys.
+- **Accuracy**: the HLL error and the CMS top-10 overlap of every window, measured live, above the batch runs.
+- **Insights**: the event mix window by window, from the stream, above the batch insights.
+- On every page: a command palette (Ctrl+K), a guided tour for the presentation, toasts for new alerts.
+- API, read-only: `/pipeline`, `/timeline`, `/leaderboard`, `/lookup`, `/meaning-map`, `/meaning-map/route`. `ReadOnlyCollection` gained `estimated_document_count` and `aggregate`, which refuses `$out` and `$merge` (tested).
+
+**Checked**
+
+- `uv run pytest` (107), `uv run ruff check .`, `npm test` (25), `npm run build`.
+- Against the running pipeline at 10x, through Docker: the smoke test calls all 18 endpoints and 7 pages. The map of meaning is built at start-up (15 s with 2,214 embedded repos) and answers in about 30 ms after that.
+- Every page at 1440 and 390 px in Chromium, no console errors.
+
+**Not done**
+
+- The search parity script wasn't rerun: search itself didn't change, `route()` only reuses its steps.
 
 ## Still open
 

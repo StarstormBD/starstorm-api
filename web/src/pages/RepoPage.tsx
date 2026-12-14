@@ -1,5 +1,5 @@
 import { ExternalLink, FileQuestion, SearchX } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import { Link, useParams } from "react-router";
 import { ApiError } from "../api/client";
 import { useRepo, useTop } from "../api/queries";
@@ -9,8 +9,10 @@ import { AttentionChart } from "../components/AttentionChart";
 import { PageHeader } from "../components/PageHeader";
 import { Notice, QueryView, Skeleton } from "../components/QueryView";
 import { Readme } from "../components/Readme";
+import { Roundel } from "../components/Roundel";
 import { SimilarRepos } from "../components/SimilarRepos";
 import { CATEGORY_NAMES, formatDecimal, formatNumber } from "../lib/format";
+import type { LineId } from "../lib/lines";
 
 /** US3: what a repo is, why it is trending, and how its attention went. */
 export function RepoPage() {
@@ -21,7 +23,7 @@ export function RepoPage() {
   if (query.error instanceof ApiError && query.error.code === "repo_not_found") {
     return (
       <>
-        <PageHeader title={repo} />
+        <PageHeader title={repo} line="cobalt" />
         <Notice icon={<SearchX aria-hidden />} title="StarStorm hasn't seen this repository">
           It got no star or fork in the data so far. <Link to="/search">Search for another one</Link>
         </Notice>
@@ -48,17 +50,34 @@ function RepoDetail({ repo }: { repo: Repo }) {
   const onGitHub = repo.enrichStatus !== "not_found";
   const explained = repo.alerts.find((alert) => alert.reason);
 
+  const [owner, name] = repo._id.split("/");
+  const served: { line: string; label: string }[] = [];
+  if (repo.totalStars !== undefined) served.push({ line: "cobalt", label: "Window line: stars and forks counted" });
+  if (repo.alerts.length > 0) served.push({ line: "scarlet", label: `Alert line: ${repo.alerts.length} alerts` });
+  if (repo.searchable) served.push({ line: "green", label: "Enrich line: embedded, searchable" });
+  if (repo.baseline) served.push({ line: "batch", label: "Batch line: has a baseline" });
+  useEffect(() => {
+    document.title = `${repo._id} · StarStorm`;
+  }, [repo._id]);
+
   return (
-    <div className="repo-detail">
-      <div>
-        <PageHeader title={repo._id}>{repo.description}</PageHeader>
-        <div className="repo-links">
+    <div className="repo-detail" style={{ display: "grid", gap: "1.5rem" }}>
+      <header className="station-sign">
+        <h1>
+          <Roundel line={(served[0]?.line ?? "trunk") as LineId} size={44} />
+          <span>
+            <span className="owner">{owner}/</span>
+            {name}
+          </span>
+        </h1>
+        {repo.description && <p>{repo.description}</p>}
+        <div className="sign-links">
           {onGitHub ? (
             <a href={`https://github.com/${repo._id}`} target="_blank" rel="noreferrer">
               Open on GitHub <ExternalLink size={14} aria-hidden />
             </a>
           ) : (
-            <span className="chip chip-warning">
+            <span className="chip">
               <FileQuestion size={13} aria-hidden /> No longer on GitHub
             </span>
           )}
@@ -68,10 +87,15 @@ function RepoDetail({ repo }: { repo: Repo }) {
             </span>
           ))}
         </div>
-      </div>
+        <div className="sign-lines" role="img" aria-label={`Served by: ${served.map((item) => item.label).join("; ") || "no line yet"}`}>
+          {served.map((item) => (
+            <span key={item.line} className={`c-${item.line}`} title={item.label} />
+          ))}
+        </div>
+      </header>
 
       {explained && (
-        <section className="panel why">
+        <section className="board why">
           <h2>
             Why it's trending
             {explained.category && <span className="chip">{CATEGORY_NAMES[explained.category]}</span>}
@@ -91,12 +115,14 @@ function RepoDetail({ repo }: { repo: Repo }) {
           latestWindow={latestWindow}
         />
       ) : (
-        <p className="panel">No stars or forks yet, so there is no attention to draw.</p>
+        <p className="notice">No stars or forks yet, so there is no attention to draw.</p>
       )}
 
       {repo.alerts.length > 0 && (
-        <section>
-          <h2>{repo.alerts.length === 1 ? "1 alert" : `${repo.alerts.length} alerts`}</h2>
+        <section className="board c-scarlet">
+          <h2 className="board-title" style={{ marginBottom: "0.5rem" }}>
+            <span className="bullet" /> {repo.alerts.length === 1 ? "1 alert" : `${repo.alerts.length} alerts`}
+          </h2>
           <AlertsTable alerts={repo.alerts} showRepo={false} shownReason={explained?.reason} />
         </section>
       )}
@@ -130,7 +156,7 @@ function Facts({ repo }: { repo: Repo }) {
   if (facts.length === 0) return null;
 
   return (
-    <dl className="facts panel">
+    <dl className="facts board">
       {facts.map(([name, value, note]) => (
         <div key={name}>
           <dt>{name}</dt>

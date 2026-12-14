@@ -3,8 +3,8 @@ import { PageHeader } from "../components/PageHeader";
 
 export function NotFoundPage() {
   return (
-    <PageHeader title="Page not found">
-      There is nothing at this address. <Link to="/">See what's rising now</Link>
+    <PageHeader title="Page not found" line="scarlet">
+      No line stops at this address. <Link to="/">Back to the network map</Link>, or <Link to="/rising">see what's rising now</Link>.
     </PageHeader>
   );
 }

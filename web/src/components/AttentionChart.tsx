@@ -61,7 +61,7 @@ export function AttentionChart({ history, alerts, baseline, latestWindow }: Prop
               key={alert._id}
               x1={Math.max(Date.parse(alert.start), first)}
               x2={Math.min(alert.end ? Date.parse(alert.end) : last, last)}
-              fill="var(--series-2)"
+              fill="var(--scarlet)"
               fillOpacity={0.18}
               ifOverflow="hidden"
             />
@@ -77,10 +77,10 @@ export function AttentionChart({ history, alerts, baseline, latestWindow }: Prop
           <Area
             dataKey="attention"
             type="linear"
-            stroke="var(--series-1)"
+            stroke="var(--cobalt-ink)"
             strokeWidth={2}
             strokeLinejoin="round"
-            fill="var(--series-1)"
+            fill="var(--cobalt-ink)"
             fillOpacity={0.1}
             activeDot={{ r: 4, stroke: "var(--surface)", strokeWidth: 2 }}
             isAnimationActive={false}
@@ -102,7 +102,7 @@ export function AttentionChart({ history, alerts, baseline, latestWindow }: Prop
 
 function PointTooltip({ point, usual }: { point: HistoryPoint; usual?: number }) {
   const rows = [
-    { name: "attention", value: formatNumber(point.attention), color: "var(--series-1)" },
+    { name: "attention", value: formatNumber(point.attention), color: "var(--cobalt-ink)" },
     { name: "stars", value: formatNumber(point.stars) },
     { name: "forks", value: formatNumber(point.forks) },
   ];

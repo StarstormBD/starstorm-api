@@ -197,3 +197,101 @@ export interface SearchResults {
   results: SearchResult[];
   candidates: number;
 }
+
+// ---- The Network page, the leaderboard, the lookup and the map of meaning (read-only endpoints).
+
+export interface PipelineStats {
+  generatedAt: string;
+  source?: "replay" | "live";
+  speed?: number;
+  githubTime?: string;
+  lastFile?: string;
+  windows: number;
+  latestWindowStart?: string;
+  latestWindowEnd?: string;
+  events: number;
+  eventsByType: Record<string, number>;
+  latestEvents?: number;
+  eventsPerSecond?: number;
+  watermarkLagSeconds?: number;
+  repoWindows: number;
+  repos: { total: number; tracked: number; embedded: number; fetched: number; pending: number; notFound: number };
+  alerts: { total: number; active: number; suspicious: number; explained: number };
+  baselines: number;
+  evalRuns: number;
+  insights: number;
+}
+
+export interface TimelinePoint {
+  windowStart: string;
+  totalEvents?: number;
+  eventsByType: Record<string, number>;
+  distinctUsersApprox?: number;
+  distinctUsersExact?: number;
+  hllError?: number;
+  top10Overlap?: number;
+  topRepo?: string;
+  topAttention?: number;
+}
+
+export interface Leader {
+  repo: string;
+  attention: number;
+  totalStars: number;
+  totalForks: number;
+  peakAttention?: number;
+  firstSeen?: string;
+  lastSeen?: string;
+  description?: string;
+  alerts?: { count: number; active: boolean; suspicious: boolean; category?: Category };
+  history: [string, number][];
+}
+
+export interface LookupHit {
+  repo: string;
+  peakAttention?: number;
+  totalStars?: number;
+  description?: string;
+}
+
+export interface MapPoint {
+  repo: string;
+  x: number;
+  y: number;
+  district: number;
+  attention?: number;
+  stars?: number;
+  readme: boolean;
+}
+
+export interface MeaningMap {
+  ready: boolean;
+  embedded: number;
+  points: MapPoint[];
+  districts: { id: number; label: string; x: number; y: number; size: number }[];
+}
+
+export interface RoutedRepo {
+  repo: string;
+  x: number;
+  y: number;
+  score?: number;
+  label?: string;
+}
+
+export interface MeaningRoute {
+  x: number;
+  y: number;
+  bandKeys: string[];
+  candidates: number;
+  shown: RoutedRepo[];
+  results: RoutedRepo[];
+}
+
+export interface Health {
+  mongo: boolean;
+  status: boolean;
+  lshConfig: boolean;
+  model: boolean;
+  search: boolean;
+}

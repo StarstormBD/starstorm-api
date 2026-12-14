@@ -62,6 +62,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
       source.addEventListener("alert", (event) => {
         const alert: Alert = JSON.parse(event.data);
         showAlert(client, alert);
+        dispatchEvent(new CustomEvent("starstorm:alert", { detail: alert })); // for the announcements
         void client.invalidateQueries({ queryKey: keys.repo(alert.repo) });
         setJustChanged((ids) => new Set(ids).add(alert._id));
         setTimeout(() => setJustChanged((ids) => new Set([...ids].filter((id) => id !== alert._id))), HIGHLIGHT_MS);

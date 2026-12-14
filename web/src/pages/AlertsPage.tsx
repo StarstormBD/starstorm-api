@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router";
 import { useAlerts } from "../api/queries";
 import { type AlertFilters, type AlertPage, CATEGORIES } from "../api/types";
 import { AlertsTable } from "../components/AlertsTable";
+import { DisruptionTimeline } from "../components/DisruptionTimeline";
 import { PageHeader } from "../components/PageHeader";
 import { Notice, QueryView, Skeleton, WaitingForData } from "../components/QueryView";
 import { CATEGORY_NAMES, formatNumber } from "../lib/format";
@@ -34,10 +35,12 @@ export function AlertsPage() {
 
   return (
     <>
-      <PageHeader title="Alerts">
+      <PageHeader title="Alerts" line="scarlet">
         An alert opens when a repository's attention jumps far above its own usual level, and closes once it calms down.
-        The score is stars + 2 × forks in 5 minutes.
+        The score is stars + 2 × forks in 5 minutes; the usual level is its mean over the two days before.
       </PageHeader>
+
+      <DisruptionTimeline />
 
       <form className="filters" aria-label="Filter the alerts" onSubmit={(event) => event.preventDefault()}>
         <fieldset className="segmented">
@@ -88,7 +91,9 @@ export function AlertsPage() {
           <div className={alerts.isPlaceholderData ? "refreshing" : undefined}>
             {page.items.length > 0 ? (
               <>
-                <AlertsTable alerts={page.items} />
+                <div className="board">
+                  <AlertsTable alerts={page.items} />
+                </div>
                 <ShowMore page={page} limit={limit} onMore={() => setLimit(limit + PAGE)} />
               </>
             ) : (

@@ -54,6 +54,15 @@ class SearchEngine:
         embedding = self.embedder().embed(text)
         return self._closest(index, embedding, None, started)
 
+    def route(self, text: str) -> tuple[np.ndarray, list[str], list[dict[str, Any]], list[Hit]]:
+        """The search, step by step, for the map of meaning: the query's embedding, its band keys, every
+        candidate that shares a key (with its embedding) and the top 10. The same steps as `search`."""
+        index = self.index()
+        embedding = self.embedder().embed(text)
+        keys = index.band_keys(embedding)
+        candidates = self._data.candidates(keys, None)
+        return embedding, keys, candidates, rank(embedding, candidates)
+
     def similar_to(self, repo: str, embedding: np.ndarray) -> Results:
         """The repos closest to `repo`, by its stored embedding as it is. Never the repo itself."""
         return self._closest(self.index(), embedding, repo, time.perf_counter())

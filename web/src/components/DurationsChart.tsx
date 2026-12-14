@@ -53,14 +53,14 @@ export function DurationsChart({ rows }: { rows: TrendDuration[] }) {
                 <ChartTooltip
                   title={`${group.label} minutes`}
                   rows={[
-                    { name: "alerts", value: formatNumber(group.trends), color: "var(--series-1)" },
+                    { name: "alerts", value: formatNumber(group.trends), color: "var(--scarlet)" },
                     { name: "of all", value: `${share}%` },
                   ]}
                 />
               );
             }}
           />
-          <Bar dataKey="trends" fill="var(--series-1)" maxBarSize={24} radius={[4, 4, 0, 0]} isAnimationActive={false}>
+          <Bar dataKey="trends" fill="var(--scarlet)" maxBarSize={24} radius={[4, 4, 0, 0]} isAnimationActive={false}>
             <LabelList dataKey="trends" position="top" fill="var(--ink)" fontSize={12} />
           </Bar>
         </BarChart>

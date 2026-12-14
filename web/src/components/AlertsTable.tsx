@@ -1,4 +1,5 @@
-import { Activity, ShieldAlert } from "lucide-react";
+import { ShieldAlert, TriangleAlert } from "lucide-react";
+import type { CSSProperties } from "react";
 import type { Alert } from "../api/types";
 import { CATEGORY_NAMES, formatDecimal, formatDuration, formatNumber, formatShortDate, formatTime } from "../lib/format";
 import { useLive } from "../live/LiveProvider";
@@ -12,98 +13,95 @@ interface Props {
   shownReason?: string;
 }
 
+/** Service alerts: one row per spike episode, the newest and the active ones first. */
 export function AlertsTable({ alerts, showRepo = true, shownReason }: Props) {
   const { justChanged } = useLive();
   return (
-    <table className="alerts-table">
-      <thead>
-        <tr>
-          <th scope="col">Alert</th>
-          <th scope="col">Started (UTC)</th>
-          <th scope="col" className="number">
-            Lasted
-          </th>
-          <th scope="col" className="number">
-            Latest score
-          </th>
-          <th scope="col" className="number">
-            Peak score
-          </th>
-          <th scope="col" className="number">
-            Usual score
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {alerts.map((alert) => (
-          <AlertRow
-            key={alert._id}
-            alert={alert}
-            showRepo={showRepo}
-            showReason={alert.reason !== shownReason}
-            changed={justChanged.has(alert._id)}
-          />
-        ))}
-      </tbody>
-    </table>
+    <ul className="alert-list">
+      {alerts.map((alert) => (
+        <AlertRow
+          key={alert._id}
+          alert={alert}
+          showRepo={showRepo}
+          showReason={alert.reason !== shownReason}
+          changed={justChanged.has(alert._id)}
+        />
+      ))}
+    </ul>
   );
 }
 
-interface RowProps {
-  alert: Alert;
-  showRepo: boolean;
-  showReason: boolean;
-  changed: boolean;
-}
-
-function AlertRow({ alert, showRepo, showReason, changed }: RowProps) {
+function AlertRow({ alert, showRepo, showReason, changed }: { alert: Alert; showRepo: boolean; showReason: boolean; changed: boolean }) {
   const active = alert.status === "active";
+  const multiple =
+    alert.rule !== "fixed" && alert.baseline && alert.peakScore !== undefined ? alert.peakScore / alert.baseline : undefined;
+
   return (
-    <tr className={changed ? "just-changed" : undefined}>
-      <td className="alert-main">
-        <div className="alert-title">
-          {showRepo && <RepoLink repo={alert.repo} />}
-          {active && (
-            <span className="chip chip-active">
-              <Activity size={13} aria-hidden /> Active
-            </span>
-          )}
+    <li className={changed ? "alert-row just-changed" : "alert-row"}>
+      <span className="alert-icon">
+        {alert.suspicious ? (
+          <ShieldAlert size={24} color="var(--amber)" aria-label="Suspicious" />
+        ) : (
+          <TriangleAlert size={24} color={active ? "var(--scarlet)" : "var(--ink-3)"} aria-hidden />
+        )}
+      </span>
+      <div>
+        <div className="alert-head">
+          {showRepo ? <RepoLink repo={alert.repo} /> : <strong>{formatTime(alert.start)} UTC</strong>}
+          {active && <span className="chip chip-active">Active</span>}
           {alert.suspicious && (
             <span className="chip chip-warning" title={farmShare(alert)}>
-              <ShieldAlert size={13} aria-hidden /> Suspicious stars
+              Suspicious stars
+              <span className="farm-bar" aria-hidden>
+                <span style={{ "--share": alert.starFarmShare ?? 0 } as CSSProperties} />
+              </span>
             </span>
           )}
           <span className={alert.category ? "chip" : "chip chip-muted"}>
             {CATEGORY_NAMES[alert.category ?? "unexplained"]}
           </span>
         </div>
+        <p className="alert-sub">
+          {active ? "Spiking since" : "Spiked"} <time dateTime={alert.start}>{formatTime(alert.start)}</time> UTC,{" "}
+          {formatShortDate(alert.start)}
+          {alert.durationMinutes !== undefined &&
+            ` · ${active ? "for" : "lasted"} ${formatDuration(alert.durationMinutes)}${active ? " so far" : ""}`}
+          {alert.suspicious && ` · ${farmShare(alert)}`}
+        </p>
         {alert.reason && showReason && <p className="alert-reason">{alert.reason}</p>}
-      </td>
-      <td data-label="Started (UTC)">
-        <time dateTime={alert.start}>
-          {formatTime(alert.start)} <small>{formatShortDate(alert.start)}</small>
-        </time>
-      </td>
-      <td data-label="Lasted" className="number">
-        {alert.durationMinutes !== undefined && formatDuration(alert.durationMinutes)} {active && <small>so far</small>}
-      </td>
-      <td data-label="Latest score" className="number">
-        {alert.latestScore !== undefined && formatNumber(alert.latestScore)}
-      </td>
-      <td data-label="Peak score" className="number strong">
-        {alert.peakScore !== undefined && formatNumber(alert.peakScore)}
-      </td>
-      <td data-label="Usual score" className="number">
-        <Usual alert={alert} />
-      </td>
-    </tr>
+      </div>
+      <div className="alert-figures">
+        <span>
+          <span className="figure-label">Latest</span>
+          <span className="figure-value">{alert.latestScore !== undefined ? formatNumber(alert.latestScore) : "–"}</span>
+        </span>
+        <span>
+          <span className="figure-label">Peak</span>
+          <span className="figure-value">{alert.peakScore !== undefined ? formatNumber(alert.peakScore) : "–"}</span>
+        </span>
+        <span>
+          <span className="figure-label">Usual</span>
+          <span className="figure-value">
+            <Usual alert={alert} />
+          </span>
+        </span>
+        <span>
+          <span className="figure-label">Peak vs usual</span>
+          {multiple !== undefined ? (
+            <span className="figure-value multiple">{multiple >= 100 ? formatNumber(multiple) : formatDecimal(multiple)}×</span>
+          ) : (
+            <span className="figure-value muted">–</span>
+          )}
+        </span>
+      </div>
+    </li>
   );
 }
 
 /** The repo's baseline (its mean attention per 5 minutes), or why there is none to compare with. */
 function Usual({ alert }: { alert: Alert }) {
-  if (alert.rule === "fixed") return <small>Fixed threshold</small>;
-  if (alert.baseline === undefined) return <small>No baseline</small>;
+  if (alert.rule === "fixed") return <small>fixed rule</small>;
+  if (alert.baseline === undefined) return <small>no baseline</small>;
   return <>{formatDecimal(alert.baseline)}</>;
 }
 
