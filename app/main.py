@@ -10,7 +10,7 @@ from contextlib import asynccontextmanager, suppress
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import alerts, batch, galaxy, health, network, repos, search, status, stream, windows
+from app.api import alerts, batch, dashboard, galaxy, health, network, repos, search, status, stream, windows
 from app.core.errors import install_error_handlers
 from app.core.logging import RequestLog, configure_logging
 from app.core.mongo import ReadOnlyDatabase, create_client
@@ -57,7 +57,7 @@ def create_app(settings: Settings | None = None, database: ReadOnlyDatabase | No
     app.add_middleware(RequestLog)
     install_error_handlers(app)
 
-    for module in (health, status, windows, alerts, stream, repos, search, batch, network, galaxy):
+    for module in (health, status, windows, alerts, stream, repos, search, batch, network, galaxy, dashboard):
         app.include_router(module.router)
     return app
 
