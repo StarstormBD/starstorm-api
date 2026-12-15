@@ -1,13 +1,12 @@
 # CLAUDE.md
 
-Instructions for Claude Code (and other AI coding agents) working on the StarStorm backend: the read-only Python API and the React web app (feature F9).
+Instructions for Claude Code (and other AI coding agents) working on the StarStorm backend: the read-only Python API (feature F9).
 
 ## What this is
 
 StarStorm is a GitHub Trend Radar for the Big Data Engineering course (10672333, An-Najah National University, Fall 2026). The Scala pipeline in `starstorm-pipeline` (GH Archive → producer → Kafka → Spark → MongoDB, plus the enricher and the LLM explainer) is finished. This code is the last stage: it reads MongoDB and shows the results.
 
 - **API:** Python 3.11 + FastAPI, pymongo, **read-only** over MongoDB. REST plus Server-Sent Events for live alerts. Search embeds queries with all-MiniLM-L6-v2 (ONNX Runtime).
-- **Web:** React + Vite + Recharts, six pages: Rising now, Alerts, Repo detail, Insights, Accuracy, Search. Every page shows the read-only source badge.
 
 Final submission: **Mon 14 Dec 2026, 23:59.** Scope beats polish.
 
@@ -45,11 +44,11 @@ Follow the phases in the tech spec (§14), and finish each before starting the n
 1. `/health`, `/status`, `/top`, `/windows`, `/alerts`, `/stream/alerts`; web badge, Rising now, Alerts.
 2. `/repos/{owner}/{name}`, `/insights`, `/eval`; web Repo detail, Insights, Accuracy.
 3. `/search`, `/repos/{owner}/{name}/similar`, `scripts/search_parity.py`; web Search and the similar list.
-4. `api` and `web` in `docker compose`, a full 10x replay with the app open, README run steps.
+4. `api` in `docker compose`, a full 10x replay with the app open, README run steps.
 
 ## Running
 
-- All commands are in `README.md`: Docker (`docker compose up -d --build`, then http://localhost:8080), and development (`uv run uvicorn ...`, `npm run dev`).
+- All commands are in `README.md`: Docker (`docker compose up -d --build`, then http://localhost:8000/docs), and development (`uv run uvicorn ...`, `npm run dev`).
 - MongoDB comes from the pipeline's `docker compose` (`localhost:27017` from the host, `mongodb://mongo:27017` inside Docker), database `starstorm`. This repo's compose joins that Docker network.
 - The model is in the pipeline's `data/models/all-MiniLM-L6-v2` (gitignored; filled by its `scripts/download-model.sh`). It is mounted read-only; don't commit it.
 - Before merging: `uv run pytest`, `uv run ruff check .`, and in `web/` `npm test` and `npm run build`. Against a running stack: `uv run python -m scripts.smoke`; after any change to search: `uv run python -m scripts.search_parity`.

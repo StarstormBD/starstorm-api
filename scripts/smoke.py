@@ -1,8 +1,4 @@
-"""Calls every endpoint once against the running stack, and opens the web app.
-
-    uv run python -m scripts.smoke                                 through the web app, as a browser does
-    uv run python -m scripts.smoke --web http://localhost:5173     the dev server
-    uv run python -m scripts.smoke --api http://localhost:8000     the API alone
+"""Smoke-test the API with uv run python -m scripts.smoke --api http://127.0.0.1:8000
 
 Works on an empty database too: it checks that everything answers as it should, not what the data says. Ends
 with an error when something doesn't.
@@ -56,7 +52,7 @@ class Smoke:
             return stream.readline().decode().strip()
 
 
-def run(api: str, web: str | None) -> int:
+def run(api: str) -> int:
     smoke = Smoke(api)
     get = smoke.get
     known: dict[str, Any] = {"repo": None, "search": False}
@@ -180,28 +176,16 @@ def run(api: str, web: str | None) -> int:
 
     smoke.check("every endpoint", nothing_left_out)
 
-    if web is not None:
-        for page in ("/", "/rising", "/alerts", "/insights", "/accuracy", "/search", "/repos/a/b"):
-
-            def open_page(page: str = page) -> str:
-                with urlopen(web + page, timeout=TIMEOUT) as response:
-                    html = response.read().decode()
-                assert '<div id="root">' in html, "not the web app"
-                return "the web app"
-
-            smoke.check(f"page {page}", open_page)
     return smoke.failures
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Call every endpoint of a running StarStorm once.")
     # Not localhost: on Windows that tries IPv6 first, where Docker doesn't listen, and takes 2 s per call.
-    parser.add_argument("--web", default="http://127.0.0.1:8080", help="the web app's address")
-    parser.add_argument("--api", help="call the API at this address instead, without the web app")
+    parser.add_argument("--api", default="http://127.0.0.1:8000", help="API base URL")
     options = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
-    web = None if options.api else options.web.rstrip("/")
-    failures = run(options.api.rstrip("/") if options.api else f"{web}/api", web)
+    failures = run(options.api.rstrip("/"))
     if failures:
         sys.exit(f"\n{failures} failed")
     print("\nEverything answers")
