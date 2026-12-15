@@ -368,3 +368,7 @@ The steps include one warm-up search of 989 ms, which the first row leaves out. 
 - **LSH on the Accuracy page:** needs Reem's export of the 8 `eval_runs` documents from `starstorm_eval`. To load it into the demo database: `docker cp lsh.json starstorm-demo-mongo-1:/lsh.json`, then `docker exec starstorm-demo-mongo-1 mongoimport --db starstorm --collection eval_runs --file lsh.json`. Then make the dump again.
 - **The repo is private**, and the course asks for a public one by 14 December.
 - **`main`** still holds only the first commit. It gets the release when Omar says so.
+
+## Dashboard separation
+
+The React dashboard moved to StarstormBD/starstorm-frontend. Compose and smoke checks here now target only FastAPI. Earlier web milestones are historical.

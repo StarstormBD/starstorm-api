@@ -20,7 +20,6 @@ package = false
 [tool.ruff]
 target-version = "py311"
 line-length = 110
-extend-exclude = ["web"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
