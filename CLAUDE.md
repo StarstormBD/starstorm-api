@@ -41,17 +41,17 @@ The design documents are in the pipeline repo's `documents/` folder, except 5 an
 
 Follow the phases in the tech spec (§14), and finish each before starting the next:
 
-1. `/health`, `/status`, `/top`, `/windows`, `/alerts`, `/stream/alerts`; web badge, Rising now, Alerts.
-2. `/repos/{owner}/{name}`, `/insights`, `/eval`; web Repo detail, Insights, Accuracy.
-3. `/search`, `/repos/{owner}/{name}/similar`, `scripts/search_parity.py`; web Search and the similar list.
+1. `/health`, `/status`, `/top`, `/windows`, `/alerts`, `/stream/alerts`
+2. `/repos/{owner}/{name}`, `/insights`, `/eval`
+3. `/search`, `/repos/{owner}/{name}/similar`, `scripts/search_parity.py`
 4. `api` in `docker compose`, a full 10x replay with the app open, README run steps.
 
 ## Running
 
-- All commands are in `README.md`: Docker (`docker compose up -d --build`, then http://localhost:8000/docs), and development (`uv run uvicorn ...`, `npm run dev`).
+- All commands are in `README.md`: Docker (`docker compose up -d --build`, then http://localhost:8000/docs), and development (`uv run uvicorn ...`).
 - MongoDB comes from the pipeline's `docker compose` (`localhost:27017` from the host, `mongodb://mongo:27017` inside Docker), database `starstorm`. This repo's compose joins that Docker network.
 - The model is in the pipeline's `data/models/all-MiniLM-L6-v2` (gitignored; filled by its `scripts/download-model.sh`). It is mounted read-only; don't commit it.
-- Before merging: `uv run pytest`, `uv run ruff check .`, and in `web/` `npm test` and `npm run build`. Against a running stack: `uv run python -m scripts.smoke`; after any change to search: `uv run python -m scripts.search_parity`.
+- Before merging: `uv run pytest` and `uv run ruff check .`. Against a running stack: `uv run python -m scripts.smoke`; after any change to search: `uv run python -m scripts.search_parity`.
 - Demo at **10x**: the full pipeline doesn't sustain 50x on one PC (`documents/stress-test.md`).
 
 ## Git
