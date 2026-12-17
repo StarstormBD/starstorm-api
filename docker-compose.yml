@@ -17,11 +17,14 @@ services:
       MONGO_URI: mongodb://mongo:27017
       MONGO_DATABASE: ${MONGO_DATABASE:-starstorm}
       MODEL_DIR: /models/all-MiniLM-L6-v2
+      ARCHIVE_DIR: /archives
       SSE_POLL_SECONDS: ${SSE_POLL_SECONDS:-2}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
     volumes:
       # The enricher's embedding model, from the pipeline's scripts/download-model.sh. Never written to.
       - ${MODELS_PATH:-../starstorm-pipeline/data/models}:/models:ro
+      # Event trace reads bounded samples from the producer's GH Archive files.
+      - ${ARCHIVES_PATH:-../starstorm-pipeline/data}:/archives:ro
     networks: [pipeline]
     ports:
       - "127.0.0.1:${API_HOST_PORT:-8000}:8000"

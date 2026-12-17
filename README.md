@@ -62,6 +62,7 @@ All optional. Copy [`.env.example`](.env.example) to `.env` to change one. There
 |---|---|---|
 | `PIPELINE_NETWORK` | `starstorm_default` | Docker network of the pipeline's MongoDB |
 | `MODELS_PATH` | `../starstorm-pipeline/data/models` | Folder with the enricher's embedding model |
+| `ARCHIVES_PATH` | `../starstorm-pipeline/data` | Folder with GH Archive `.json.gz` files, mounted read-only for event trace |
 | `API_HOST_PORT` | 8000 | Local API port |
 | `MONGO_DATABASE` | `starstorm` | Database name |
 | `SSE_POLL_SECONDS` | 2 | How often the API looks for changes |
